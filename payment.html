@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a><a
+                    href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore</a><a
+                    href="my-bookings.html" class="sidebar-item active"><span class="si-icon">📅</span> My
+                    Bookings</a><a href="membership.html" class="sidebar-item"><span class="si-icon">💎</span>
+                    Membership</a><a href="profile.html" class="sidebar-item"><span class="si-icon">👤</span>
+                    Profile</a></nav>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">📱 UPI Payment</div>
+                    <div class="top-bar-sub">Complete payment to confirm your booking</div>
+                </div><button class="btn btn-outline btn-sm" id="back-btn">← Cancel</button>
+            </div>
+            <div class="page-inner" style="max-width:800px;">
+                <div style="text-align:center;margin-bottom:24px;" class="anim-fade-down delay-1">
+                    <div id="timer-badge" class="timer-badge" style="font-size:18px;">⏱️ <span
+                            id="timer-text">3:00</span> remaining</div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+                    <div>
+                        <div class="glass-card-static anim-fade-up"
+                            style="text-align:center;margin-bottom:20px;background:linear-gradient(135deg,var(--primary-light),var(--surface));">
+                            <div style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;">Total Amount
+                            </div>
+                            <div id="pay-amount" style="font-size:42px;font-weight:900;color:var(--primary);"></div>
+                            <div id="pay-details" style="font-size:14px;color:var(--text-secondary);margin-top:6px;">
+                            </div>
+                        </div>
+                        <div class="glass-card-static anim-fade-up delay-1" style="margin-bottom:20px;">
+                            <div class="overline" style="margin-bottom:12px;">Pay to UPI ID</div>
+                            <div
+                                style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border-radius:var(--radius-md);padding:14px 18px;">
+                                <span
+                                    style="font-family:monospace;font-size:16px;font-weight:700;color:var(--primary);">outdoorzone@upi.in</span><button
+                                    class="btn btn-sm btn-outline"
+                                    onclick="navigator.clipboard.writeText('outdoorzone@upi.in');showToast('Copied! ✅','success')">📋
+                                    Copy</button></div>
+                        </div>
+                        <div class="glass-card-static anim-fade-up delay-2">
+                            <div class="overline" style="margin-bottom:12px;">Open UPI App</div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"><button
+                                    class="btn btn-outline" onclick="openUpi()">🟢 Google Pay</button><button
+                                    class="btn btn-outline" onclick="openUpi()">🟣 PhonePe</button><button
+                                    class="btn btn-outline" onclick="openUpi()">🔵 Paytm</button><button
+                                    class="btn btn-outline" onclick="openUpi()">🟠 BHIM UPI</button></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="glass-card-static anim-slide-right" style="margin-bottom:20px;">
+                            <div class="overline" style="margin-bottom:12px;">Transaction ID</div><input type="text"
+                                id="txn-id" class="input" placeholder="e.g. 123456789012">
+                        </div>
+                        <div class="glass-card-static anim-slide-right delay-1" style="margin-bottom:24px;">
+                            <div class="overline" style="margin-bottom:12px;">Payment Screenshot</div>
+                            <div id="upload-area" class="upload-area"
+                                onclick="document.getElementById('file-input').click()">
+                                <div id="upload-placeholder" style="color:var(--text-secondary);">
+                                    <div style="font-size:40px;margin-bottom:10px;">📁</div>
+                                    <div style="font-size:14px;font-weight:600;">Click to upload screenshot</div>
+                                    <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;">PNG, JPG up
+                                        to 5MB</div>
+                                </div><img id="preview-img" src=""
+                                    style="display:none;max-height:180px;border-radius:var(--radius-md);margin:0 auto;">
+                            </div><input type="file" id="file-input" accept="image/*" style="display:none;">
+                        </div>
+                        <button id="submit-btn" class="btn btn-primary btn-full btn-lg anim-fade-up delay-3">✅ Submit
+                            Payment Proof</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/slot-engine.js"></script>
+    <script src="js/cloudinary.js"></script>
+    <script>
+        var payData = JSON.parse(sessionStorage.getItem('paymentData') || 'null'), timerInterval, secondsLeft = 180, currentUser;
+        function openUpi() { var url = 'upi://pay?pa=outdoorzone@upi.in&pn=OutDoorZone&am=' + payData.amount + '&tn=OutDoorZone-' + payData.bookingId; window.location.href = url; setTimeout(function () { showToast('Open your UPI app manually if not redirected', 'default'); }, 2000); }
+        async function initPayment() {
+            currentUser = await authGuard();
+            if (!payData) { window.location.href = 'home.html'; return; }
+            document.getElementById('pay-amount').textContent = '₹' + payData.amount;
+            document.getElementById('pay-details').textContent = payData.turfName + ' • ' + payData.slot;
+            startTimer();
+            document.getElementById('back-btn').addEventListener('click', async function () {
+                if (!confirm('Going back will cancel your booking. Continue?')) return;
+                await releaseSlots(payData.slotIds, currentUser.uid);
+                await db.collection('bookings').doc(payData.bookingId).delete();
+                history.back();
+            });
+        }
+        function startTimer() {
+            var badge = document.getElementById('timer-badge');
+            timerInterval = setInterval(function () {
+                secondsLeft--; var m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
+                document.getElementById('timer-text').textContent = m + ':' + s.toString().padStart(2, '0');
+                if (secondsLeft <= 60) badge.classList.add('low');
+                if (secondsLeft <= 0) { clearInterval(timerInterval); releaseSlots(payData.slotIds, currentUser.uid); db.collection('bookings').doc(payData.bookingId).delete(); alert('Session expired!'); window.location.href = 'home.html'; }
+            }, 1000);
+        }
+        var selectedFile = null;
+        document.getElementById('file-input').addEventListener('change', function (e) {
+            var file = e.target.files[0]; if (!file) return; selectedFile = file;
+            var reader = new FileReader(); reader.onload = function (ev) { document.getElementById('preview-img').src = ev.target.result; document.getElementById('preview-img').style.display = 'block'; document.getElementById('upload-placeholder').style.display = 'none'; }; reader.readAsDataURL(file);
+        });
+        document.getElementById('submit-btn').addEventListener('click', async function () {
+            var txnId = document.getElementById('txn-id').value.trim();
+            if (!txnId && !selectedFile) { showToast('Please enter Transaction ID or upload screenshot', 'error'); return; }
+            var btn = document.getElementById('submit-btn'); btn.classList.add('btn-loading'); btn.textContent = '';
+            var screenshotUrl = null;
+            if (selectedFile) { showToast('Uploading screenshot...', 'default'); var upResult = await uploadPaymentScreenshot(selectedFile); if (upResult.success) screenshotUrl = upResult.url; }
+            try {
+                await db.collection('bookings').doc(payData.bookingId).update({ status: 'pending_verification', paymentStatus: 'pending_verification', upiTxnId: txnId || null, paymentScreenshot: screenshotUrl || null, submittedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                clearInterval(timerInterval); sessionStorage.removeItem('paymentData'); sessionStorage.removeItem('bookingData');
+                showToast('Payment proof submitted! 🎉', 'success'); setTimeout(function () { window.location.href = 'my-bookings.html'; }, 2000);
+            } catch (e) { showToast(e.message, 'error'); btn.classList.remove('btn-loading'); btn.textContent = '✅ Submit Payment Proof'; }
+        });
+        initPayment();
+    </script>
+</body>
+
+</html>

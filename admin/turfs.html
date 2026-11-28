@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Turfs – OutDoorZone Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🛡️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Admin Panel</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item"><span class="si-icon">📊</span> Dashboard</a>
+                <a href="users.html" class="sidebar-item"><span class="si-icon">👥</span> Manage Users</a>
+                <a href="turfs.html" class="sidebar-item active"><span class="si-icon">🏟️</span> Manage Turfs</a>
+                <a href="bookings.html" class="sidebar-item"><span class="si-icon">📋</span> Manage Bookings</a>
+                <a href="slots.html" class="sidebar-item"><span class="si-icon">⏰</span> Slot Management</a>
+                <div style="height:1px;background:var(--divider);margin:12px 4px;"></div>
+                <a href="../home.html" class="sidebar-item"><span class="si-icon">🏠</span> User View</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost btn-full btn-sm" onclick="if(confirm('Sign out of OutDoorZone Admin?'))doLogout()">🚪 Sign Out</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">🏟️ Manage Turfs</div>
+                    <div class="top-bar-sub">Add, edit or remove turfs</div>
+                </div><button class="btn btn-primary" onclick="showAddForm()">+ Add New Turf</button>
+            </div>
+            <div class="page-inner">
+                <div id="turfs-list" class="grid-auto"></div>
+            </div>
+            <div id="turf-modal" class="modal-overlay hidden" onclick="if(event.target===this)hideModal()">
+                <div class="modal">
+                    <div class="modal-title" id="modal-title">Add New Turf</div><input type="hidden" id="edit-id">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Turf Name
+                                *</label><input type="text" id="f-name" class="input"
+                                placeholder="e.g. Green Valley Sports Arena"></div>
+                        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Location Address
+                                *</label><input type="text" id="f-address" class="input"
+                                placeholder="e.g. Andheri West, Mumbai"></div>
+                        <div class="input-group"><label class="input-label">Latitude</label><input type="number"
+                                id="f-lat" class="input" placeholder="19.076" step="any"></div>
+                        <div class="input-group"><label class="input-label">Longitude</label><input type="number"
+                                id="f-lng" class="input" placeholder="72.877" step="any"></div>
+                        <div class="input-group"><label class="input-label">Base Price/hr (₹) *</label><input
+                                type="number" id="f-price" class="input" placeholder="500" min="100"></div>
+                        <div class="input-group"><label class="input-label">Photo URL</label><input type="url"
+                                id="f-photo" class="input" placeholder="https://..."></div>
+                        <div class="input-group" style="grid-column:1/-1;"><label class="input-label">Sports
+                                (comma-separated) *</label><input type="text" id="f-sports" class="input"
+                                placeholder="Football, Cricket, Badminton"></div>
+                    </div>
+                    <div style="display:flex;gap:10px;margin-top:12px;"><button class="btn btn-outline" style="flex:1;"
+                            onclick="hideModal()">Cancel</button><button class="btn btn-primary" style="flex:2;"
+                            id="modal-save-btn" onclick="saveTurf()">Save Turf</button></div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script>
+        var adminTurfs = [];
+        async function initAdminTurfs() { await adminGuard(); fetchAdminTurfs(); }
+        async function fetchAdminTurfs() { var snap = await db.collection('turfs').orderBy('createdAt', 'desc').get(); adminTurfs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); renderAdminTurfs(); }
+        function renderAdminTurfs() {
+            document.getElementById('turfs-list').innerHTML = adminTurfs.length === 0 ? '<div class="empty-state" style="grid-column:1/-1;"><div class="empty-icon">🏟️</div><div class="empty-title">No turfs yet</div></div>'
+                : adminTurfs.map(function (t, i) { return '<div class="glass-card anim-fade-up" style="padding:0;overflow:hidden;animation-delay:' + i * 0.06 + 's;opacity:0;"><img src="' + (t.photos && t.photos[0] ? t.photos[0] : 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=400') + '" style="width:100%;height:160px;object-fit:cover;" alt="' + t.name + '"><div style="padding:16px;"><div class="h4">' + t.name + '</div><div style="font-size:13px;color:var(--text-secondary);margin-top:4px;">📍 ' + (t.location && t.location.address ? t.location.address : 'N/A') + '</div><div style="font-size:15px;color:var(--primary);font-weight:700;margin-top:6px;">₹' + (t.pricing && t.pricing.base ? t.pricing.base : 500) + '/hr</div><div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;">' + (t.sports || []).join(' • ') + '</div><div style="display:flex;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--divider);"><button class="btn btn-outline btn-sm" style="flex:1;" onclick="editTurf(\'' + t.id + '\')">✏️ Edit</button><button class="btn btn-sm" style="flex:1;background:var(--error-light);color:var(--error);border:1px solid var(--error);" onclick="deleteTurf(\'' + t.id + '\',\'' + t.name.replace(/'/g, "\\'") + '\')">🗑️ Delete</button></div></div></div>'; }).join('');
+        }
+        function showAddForm() { document.getElementById('modal-title').textContent = 'Add New Turf'; document.getElementById('edit-id').value = '';['name', 'address', 'lat', 'lng', 'price', 'sports', 'photo'].forEach(function (f) { document.getElementById('f-' + f).value = ''; }); document.getElementById('turf-modal').classList.remove('hidden'); }
+        function editTurf(id) {
+            var t = adminTurfs.find(function (x) { return x.id === id; }); if (!t) return;
+            document.getElementById('modal-title').textContent = 'Edit Turf'; document.getElementById('edit-id').value = id;
+            document.getElementById('f-name').value = t.name || ''; document.getElementById('f-address').value = t.location && t.location.address ? t.location.address : '';
+            document.getElementById('f-lat').value = t.location && t.location.latitude ? t.location.latitude : ''; document.getElementById('f-lng').value = t.location && t.location.longitude ? t.location.longitude : '';
+            document.getElementById('f-price').value = t.pricing && t.pricing.base ? t.pricing.base : 500; document.getElementById('f-sports').value = (t.sports || []).join(', ');
+            document.getElementById('f-photo').value = t.photos && t.photos[0] ? t.photos[0] : ''; document.getElementById('turf-modal').classList.remove('hidden');
+        }
+        function hideModal() { document.getElementById('turf-modal').classList.add('hidden'); }
+        async function saveTurf() {
+            var name = document.getElementById('f-name').value.trim(), address = document.getElementById('f-address').value.trim();
+            var price = parseInt(document.getElementById('f-price').value) || 500;
+            var sports = document.getElementById('f-sports').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+            var photo = document.getElementById('f-photo').value.trim();
+            var lat = parseFloat(document.getElementById('f-lat').value) || null, lng = parseFloat(document.getElementById('f-lng').value) || null;
+            if (!name || !address || sports.length === 0) { alert('Fill Name, Address and Sports'); return; }
+            var btn = document.getElementById('modal-save-btn'); btn.classList.add('btn-loading'); btn.textContent = '';
+            var editId = document.getElementById('edit-id').value;
+            var data = { name: name, location: { address: address, latitude: lat, longitude: lng }, pricing: { base: price }, sports: sports, photos: photo ? [photo] : [], updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+            try { if (editId) { await db.collection('turfs').doc(editId).update(data); showToast('Updated!', 'success'); } else { data.createdAt = firebase.firestore.FieldValue.serverTimestamp(); data.rating = 0; data.reviewCount = 0; await db.collection('turfs').add(data); showToast('Added! 🎉', 'success'); } hideModal(); await fetchAdminTurfs(); } catch (e) { showToast(e.message, 'error'); }
+            btn.classList.remove('btn-loading'); btn.textContent = 'Save Turf';
+        }
+        async function deleteTurf(id, name) { if (!confirm('Delete "' + name + '"?')) return; await db.collection('turfs').doc(id).delete(); showToast('Deleted', 'default'); await fetchAdminTurfs(); }
+        initAdminTurfs();
+    </script>
+</body>
+
+</html>

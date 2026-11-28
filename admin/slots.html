@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slot Management – OutDoorZone Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🛡️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Admin Panel</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item"><span class="si-icon">📊</span> Dashboard</a>
+                <a href="users.html" class="sidebar-item"><span class="si-icon">👥</span> Manage Users</a>
+                <a href="turfs.html" class="sidebar-item"><span class="si-icon">🏟️</span> Manage Turfs</a>
+                <a href="bookings.html" class="sidebar-item"><span class="si-icon">📋</span> Manage Bookings</a>
+                <a href="slots.html" class="sidebar-item active"><span class="si-icon">⏰</span> Slot Management</a>
+                <div style="height:1px;background:var(--divider);margin:12px 4px;"></div>
+                <a href="../home.html" class="sidebar-item"><span class="si-icon">🏠</span> User View</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost btn-full btn-sm" onclick="if(confirm('Sign out of OutDoorZone Admin?'))doLogout()">🚪 Sign Out</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">⏰ Slot Management</div>
+                    <div class="top-bar-sub">Block or unblock slots for turfs</div>
+                </div>
+            </div>
+            <div class="page-inner" style="max-width:1000px;">
+                <div class="glass-card-static anim-fade-up" style="margin-bottom:24px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+                        <div class="input-group" style="margin-bottom:0;"><label class="input-label">Select
+                                Turf</label><select id="select-turf" class="input">
+                                <option value="">— Select Turf —</option>
+                            </select></div>
+                        <div class="input-group" style="margin-bottom:0;"><label class="input-label">Select
+                                Sport</label><select id="select-sport" class="input" disabled>
+                                <option value="">— Select Sport —</option>
+                            </select></div>
+                        <div class="input-group" style="margin-bottom:0;"><label class="input-label">Select
+                                Date</label><input type="date" id="select-date" class="input"></div>
+                    </div>
+                </div>
+                <div class="legend" style="margin-bottom:16px;">
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:var(--slot-available);"></div><span
+                            class="legend-text">Available (click to block)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:var(--slot-booked);"></div><span
+                            class="legend-text">Booked</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:var(--slot-blocked);"></div><span
+                            class="legend-text">Blocked (click to unblock)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-dot" style="background:var(--slot-reserved);"></div><span
+                            class="legend-text">Reserved</span>
+                    </div>
+                </div>
+                <div id="slot-loading" style="text-align:center;padding:40px;display:none;">
+                    <div class="spinner"></div>
+                </div>
+                <div id="slot-placeholder"
+                    style="text-align:center;padding:60px;color:var(--text-tertiary);font-size:15px;">Select turf, sport
+                    & date to view slots</div>
+                <div class="slot-grid" id="admin-slot-grid" style="display:none;"></div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/slot-engine.js"></script>
+    <script>
+        var slotTurfs = [], slotUnsub2 = null;
+        async function initSlotMngmt() { await adminGuard(); loadSlotTurfs(); }
+        async function loadSlotTurfs() { var snap = await db.collection('turfs').orderBy('name').get(); slotTurfs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); document.getElementById('select-turf').innerHTML = '<option value="">— Select Turf —</option>' + slotTurfs.map(function (t) { return '<option value="' + t.id + '">' + t.name + '</option>'; }).join(''); }
+        var today = new Date().toISOString().split('T')[0]; document.getElementById('select-date').value = today; document.getElementById('select-date').min = today;
+        document.getElementById('select-turf').addEventListener('change', function (e) { var turf = slotTurfs.find(function (t) { return t.id === e.target.value; }); var sportSel = document.getElementById('select-sport'); if (!turf) { sportSel.innerHTML = '<option value="">— Select Sport —</option>'; sportSel.disabled = true; return; } sportSel.disabled = false; sportSel.innerHTML = '<option value="">— Select Sport —</option>' + (turf.sports || []).map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join(''); tryLoadSlots2(); });
+        document.getElementById('select-sport').addEventListener('change', tryLoadSlots2);
+        document.getElementById('select-date').addEventListener('change', tryLoadSlots2);
+        function tryLoadSlots2() { var turfId = document.getElementById('select-turf').value, sport = document.getElementById('select-sport').value, date = document.getElementById('select-date').value; if (!turfId || !sport || !date) return; loadAdminSlots(turfId, sport, date); }
+        async function loadAdminSlots(turfId, sport, date) {
+            if (slotUnsub2) slotUnsub2(); document.getElementById('slot-loading').style.display = 'block'; document.getElementById('slot-placeholder').style.display = 'none'; document.getElementById('admin-slot-grid').style.display = 'none';
+            await createSlotsForDate(turfId, date, [sport]);
+            slotUnsub2 = listenToSlots(turfId, date, sport, function (slots) { document.getElementById('slot-loading').style.display = 'none'; document.getElementById('admin-slot-grid').style.display = 'flex'; renderAdminSlots(slots); });
+        }
+        function renderAdminSlots(slots) {
+            var grid = document.getElementById('admin-slot-grid');
+            if (slots.length === 0) { grid.innerHTML = '<p style="color:var(--text-tertiary);text-align:center;width:100%;padding:20px;">No slots</p>'; return; }
+            grid.innerHTML = slots.map(function (slot) {
+                var cls = 'slot-cell '; var status = slot.status;
+                if (status === 'available') cls += 'slot-available'; else if (status === 'booked') cls += 'slot-booked'; else if (status === 'reserved') cls += 'slot-reserved'; else if (status === 'blocked') cls += 'slot-blocked'; else cls += 'slot-reserved';
+                var canToggle = status === 'available' || status === 'blocked';
+                return '<div class="' + cls + '" data-id="' + slot.id + '" data-status="' + status + '" style="' + (canToggle ? 'cursor:pointer;' : 'cursor:default;') + '"><span class="slot-time">' + slot.time + '</span><span class="slot-price" style="font-size:10px;text-transform:uppercase;">' + status + '</span></div>';
+            }).join('');
+            grid.querySelectorAll('.slot-cell').forEach(function (cell) {
+                if (['available', 'blocked'].indexOf(cell.dataset.status) === -1) return;
+                cell.addEventListener('click', async function () { cell.style.opacity = '0.5'; if (cell.dataset.status === 'blocked') await unblockSlot(cell.dataset.id); else await blockSlot(cell.dataset.id); cell.style.opacity = '1'; showToast(cell.dataset.status === 'blocked' ? 'Unblocked' : 'Blocked ⛔', 'success'); });
+            });
+        }
+        initSlotMngmt();
+    </script>
+</body>
+
+</html>

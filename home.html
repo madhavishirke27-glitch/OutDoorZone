@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="home.html" class="sidebar-item active"><span class="si-icon">🏠</span> Home</a>
+                <a href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore Map</a>
+                <a href="my-bookings.html" class="sidebar-item"><span class="si-icon">📅</span> My Bookings</a>
+                <a href="membership.html" class="sidebar-item"><span class="si-icon">💎</span> Membership</a>
+                <a href="profile.html" class="sidebar-item"><span class="si-icon">👤</span> Profile</a>
+            </nav>
+            <div class="sidebar-footer">
+                <div style="display:flex;align-items:center;gap:10px;padding:8px 4px;">
+                    <div id="sidebar-avatar" class="avatar" style="width:36px;height:36px;font-size:14px;"></div>
+                    <div style="flex:1;min-width:0;">
+                        <div id="sidebar-user"
+                            style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                            Loading...</div>
+                        <div id="sidebar-tier" style="font-size:11px;color:var(--text-tertiary);"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div id="loading" class="loading-overlay">
+                <div class="spinner"></div>
+                <p style="color:var(--text-secondary);font-size:14px;">Loading your turfs...</p>
+            </div>
+
+            <!-- Top Bar -->
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div id="greeting" class="top-bar-title">Hey, Player 👋</div>
+                    <div class="top-bar-sub">Find & book your perfect turf</div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <div id="membership-badge"></div>
+                    <button class="btn btn-sm btn-outline" id="mobile-menu"
+                        onclick="document.getElementById('sidebar').classList.toggle('open')"
+                        style="display:none;">☰</button>
+                </div>
+            </div>
+
+            <div class="page-inner">
+                <!-- Search -->
+                <div class="search-bar anim-fade-down delay-1" style="max-width:600px;">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Search turfs by name, location...">
+                    <span class="search-clear hidden" id="search-clear">✕</span>
+                </div>
+
+                <!-- Sports Filter -->
+                <div class="anim-fade-down delay-2" style="margin-bottom:28px;">
+                    <div class="overline" style="margin-bottom:12px;">Filter by sport</div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;" id="sports-filter">
+                        <div class="sport-chip active" data-sport="">🏟️ All</div>
+                        <div class="sport-chip" data-sport="Football">⚽ Football</div>
+                        <div class="sport-chip" data-sport="Cricket">🏏 Cricket</div>
+                        <div class="sport-chip" data-sport="Badminton">🏸 Badminton</div>
+                        <div class="sport-chip" data-sport="Tennis">🎾 Tennis</div>
+                        <div class="sport-chip" data-sport="Basketball">🏀 Basketball</div>
+                        <div class="sport-chip" data-sport="Volleyball">🏐 Volleyball</div>
+                    </div>
+                </div>
+
+                <!-- Featured Turfs -->
+                <div id="featured-section" class="anim-fade-up delay-3">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">⭐ Featured Turfs</div>
+                            <div class="section-subtitle">Top-rated venues near you</div>
+                        </div>
+                        <div class="section-action" onclick="window.location.href='explore.html'">See All →</div>
+                    </div>
+                    <div class="scroll-x" style="margin: 0 -40px; padding: 0 40px;">
+                        <div id="featured-list" style="display:flex;padding:4px 0 16px;gap:0;"></div>
+                    </div>
+                </div>
+
+                <!-- All Turfs -->
+                <div class="anim-fade-up delay-4">
+                    <div class="section-header">
+                        <div>
+                            <div class="section-title">🏟️ All Turfs</div>
+                            <div id="turf-count" class="section-subtitle">Loading venues...</div>
+                        </div>
+                    </div>
+                    <div id="turf-list" class="grid-auto"></div>
+                    <div id="empty-state" class="empty-state hidden">
+                        <div class="empty-icon">🏟️</div>
+                        <div class="empty-title">No Turfs Found</div>
+                        <div class="empty-subtitle" id="empty-text">Try a different search term or filter</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Nav (mobile only) -->
+    <nav class="bottom-nav">
+        <a href="home.html" class="nav-item active"><span class="nav-icon">🏠</span><span
+                class="nav-label">Home</span></a>
+        <a href="explore.html" class="nav-item"><span class="nav-icon">🗺️</span><span
+                class="nav-label">Explore</span></a>
+        <a href="my-bookings.html" class="nav-item"><span class="nav-icon">📅</span><span
+                class="nav-label">Bookings</span></a>
+        <a href="membership.html" class="nav-item"><span class="nav-icon">💎</span><span
+                class="nav-label">Membership</span></a>
+        <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span><span
+                class="nav-label">Profile</span></a>
+    </nav>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/payment-service.js"></script>
+    <script>
+        var turfs = [], selectedSport = '', searchQuery = '';
+
+        async function init() {
+            var user = await authGuard();
+            var result = await getCurrentUserData();
+            var name = (result && result.userData && result.userData.name) ? result.userData.name : 'Player';
+            document.getElementById('greeting').textContent = 'Hey, ' + name.split(' ')[0] + ' 👋';
+            document.getElementById('sidebar-user').textContent = name;
+            document.getElementById('sidebar-avatar').textContent = name.charAt(0).toUpperCase();
+
+            var tier = (result && result.userData) ? result.userData.membership : 'none';
+            if (tier && tier !== 'none') {
+                var cfg = MEMBERSHIP_CONFIG[tier];
+                document.getElementById('membership-badge').innerHTML = '<span class="badge" style="background:' + cfg.color + '22;color:' + cfg.color + ';">' + cfg.label + ' ✨</span>';
+                document.getElementById('sidebar-tier').textContent = cfg.label + ' Member';
+            } else {
+                document.getElementById('sidebar-tier').textContent = 'Free Plan';
+            }
+            await fetchTurfs();
+            document.getElementById('loading').classList.add('hidden');
+        }
+
+        async function fetchTurfs() {
+            try {
+                var snap = await db.collection('turfs').orderBy('createdAt', 'desc').get();
+                turfs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+                renderTurfs();
+            } catch (e) {
+                document.getElementById('loading').classList.add('hidden');
+                showToast('Error loading turfs', 'error');
+            }
+        }
+
+        function getFilteredTurfs() {
+            return turfs.filter(function (t) {
+                var matchSearch = !searchQuery || (t.name && t.name.toLowerCase().indexOf(searchQuery.toLowerCase()) !== -1);
+                var matchSport = !selectedSport || (t.sports && t.sports.indexOf(selectedSport) !== -1);
+                return matchSearch && matchSport;
+            });
+        }
+
+        function renderTurfs() {
+            var filtered = getFilteredTurfs();
+            document.getElementById('turf-count').textContent = filtered.length + ' venues available';
+
+            // Featured
+            var featuredList = document.getElementById('featured-list');
+            var featuredSection = document.getElementById('featured-section');
+            if (filtered.length > 0) {
+                featuredSection.style.display = '';
+                featuredList.innerHTML = filtered.slice(0, 6).map(function (turf, i) {
+                    var photo = turf.photos && turf.photos[0] ? turf.photos[0] : 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600';
+                    var sportIcons = (turf.sports || []).slice(0, 3).map(function (s) { return SPORTS_ICONS[s.toLowerCase()] || '🏟️'; }).join(' ');
+                    return '<div class="turf-card anim-scale-in" style="animation-delay:' + (i * 0.08) + 's;opacity:0;" onclick="window.location.href=\'turf-detail.html?id=' + turf.id + '\'">' +
+                        '<img src="' + photo + '" alt="' + turf.name + '" loading="lazy">' +
+                        '<div class="turf-card-gradient"><div style="color:white;">' +
+                        '<div class="h3" style="color:white;">' + turf.name + '</div>' +
+                        '<div style="display:flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;color:rgba(255,255,255,0.85);">📍 ' + (turf.location && turf.location.address ? turf.location.address : 'Location') + '</div>' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;">' +
+                        '<div style="font-size:16px;">' + sportIcons + '</div>' +
+                        '<div style="text-align:right;"><div style="font-size:10px;color:rgba(255,255,255,0.6);">from</div><div style="font-weight:800;font-size:16px;">₹' + (turf.pricing && turf.pricing.base ? turf.pricing.base : 500) + '/hr</div></div></div></div></div>' +
+                        (turf.rating ? '<div class="turf-card-rating">⭐ ' + turf.rating.toFixed(1) + '</div>' : '') +
+                        '</div>';
+                }).join('');
+            } else {
+                featuredSection.style.display = 'none';
+            }
+
+            // All Turfs Grid
+            var list = document.getElementById('turf-list');
+            if (filtered.length === 0) {
+                list.innerHTML = '';
+                document.getElementById('empty-state').classList.remove('hidden');
+            } else {
+                document.getElementById('empty-state').classList.add('hidden');
+                list.innerHTML = filtered.map(function (turf, i) {
+                    var photo = turf.photos && turf.photos[0] ? turf.photos[0] : 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=400';
+                    var sportTags = (turf.sports || []).slice(0, 3).map(function (s) {
+                        return '<span style="background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;">' + s + '</span>';
+                    }).join('');
+                    return '<div class="glass-card anim-fade-up" style="padding:0;overflow:hidden;animation-delay:' + (i * 0.06) + 's;opacity:0;cursor:pointer;" onclick="window.location.href=\'turf-detail.html?id=' + turf.id + '\'">' +
+                        '<img src="' + photo + '" alt="' + turf.name + '" loading="lazy" style="width:100%;height:180px;object-fit:cover;">' +
+                        '<div style="padding:16px;">' +
+                        '<div style="display:flex;justify-content:space-between;align-items:flex-start;">' +
+                        '<div class="h4">' + turf.name + '</div>' +
+                        (turf.rating ? '<span style="font-size:13px;color:var(--warning);font-weight:600;">⭐ ' + turf.rating.toFixed(1) + '</span>' : '') +
+                        '</div>' +
+                        '<div style="display:flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;color:var(--text-secondary);">📍 ' + (turf.location && turf.location.address ? turf.location.address : 'Nearby') + '</div>' +
+                        '<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">' + sportTags + '</div>' +
+                        '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--divider);">' +
+                        '<div style="font-weight:800;font-size:16px;color:var(--primary);">₹' + (turf.pricing && turf.pricing.base ? turf.pricing.base : 500) + '<span style="font-size:12px;font-weight:400;color:var(--text-tertiary);">/hr</span></div>' +
+                        '<span class="btn btn-sm btn-primary" style="padding:6px 16px;font-size:12px;">Book Now →</span>' +
+                        '</div></div></div>';
+                }).join('');
+            }
+        }
+
+        // Search
+        var searchInput = document.getElementById('search-input');
+        var searchClear = document.getElementById('search-clear');
+        searchInput.addEventListener('input', function (e) { searchQuery = e.target.value; searchClear.classList.toggle('hidden', !searchQuery); renderTurfs(); });
+        searchClear.addEventListener('click', function () { searchInput.value = ''; searchQuery = ''; searchClear.classList.add('hidden'); renderTurfs(); });
+
+        // Sports Filter
+        document.getElementById('sports-filter').addEventListener('click', function (e) {
+            var chip = e.target.closest('.sport-chip');
+            if (!chip) return;
+            document.querySelectorAll('.sport-chip').forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            selectedSport = chip.dataset.sport;
+            renderTurfs();
+        });
+
+        // Mobile menu
+        if (window.innerWidth <= 1024) document.getElementById('mobile-menu').style.display = '';
+
+        init();
+    </script>
+</body>
+
+</html>

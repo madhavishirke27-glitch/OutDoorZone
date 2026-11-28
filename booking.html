@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Summary – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a><a
+                    href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore</a><a
+                    href="my-bookings.html" class="sidebar-item active"><span class="si-icon">📅</span> My
+                    Bookings</a><a href="membership.html" class="sidebar-item"><span class="si-icon">💎</span>
+                    Membership</a><a href="profile.html" class="sidebar-item"><span class="si-icon">👤</span>
+                    Profile</a></nav>
+        </aside>
+        <main class="main-content">
+            <div id="loading" class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">📋 Booking Summary</div>
+                    <div class="top-bar-sub">Review your booking details before confirming</div>
+                </div><button class="btn btn-outline btn-sm" onclick="history.back()">← Back</button>
+            </div>
+            <div id="booking-content" class="page-inner" style="display:none;max-width:900px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;">
+                    <!-- Left: Booking Details -->
+                    <div>
+                        <div class="glass-card-static anim-fade-up" style="margin-bottom:20px;">
+                            <div class="overline" style="margin-bottom:16px;">Booking Details</div>
+                            <div
+                                style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--divider);">
+                                <span style="font-size:24px;color:var(--primary);">🏟️</span>
+                                <div>
+                                    <div style="font-size:12px;color:var(--text-tertiary);">Turf</div>
+                                    <div id="b-turf" style="font-weight:700;font-size:16px;"></div>
+                                </div>
+                            </div>
+                            <div
+                                style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--divider);">
+                                <span style="font-size:24px;color:var(--secondary);">🎯</span>
+                                <div>
+                                    <div style="font-size:12px;color:var(--text-tertiary);">Sport</div>
+                                    <div id="b-sport" style="font-weight:700;font-size:16px;"></div>
+                                </div>
+                            </div>
+                            <div
+                                style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--divider);">
+                                <span style="font-size:24px;color:var(--accent);">📅</span>
+                                <div>
+                                    <div style="font-size:12px;color:var(--text-tertiary);">Date</div>
+                                    <div id="b-date" style="font-weight:700;font-size:16px;"></div>
+                                </div>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:14px;padding:12px 0;"><span
+                                    style="font-size:24px;color:var(--success);">⏰</span>
+                                <div>
+                                    <div id="b-time-label" style="font-size:12px;color:var(--text-tertiary);">Time</div>
+                                    <div id="b-time" style="font-weight:700;font-size:16px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-card-static anim-fade-up delay-1">
+                            <div class="overline" style="margin-bottom:16px;">Confirmation Email</div>
+                            <input type="email" id="confirm-email" class="input" placeholder="Enter your email address">
+                        </div>
+                    </div>
+                    <!-- Right: Price + Payment -->
+                    <div>
+                        <div class="glass-card-static anim-slide-right"
+                            style="margin-bottom:20px;background:linear-gradient(135deg,var(--primary-light),var(--surface));">
+                            <div class="overline" style="margin-bottom:16px;">Price Breakdown</div>
+                            <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span
+                                    id="base-label" style="font-size:14px;color:var(--text-secondary);"></span><span
+                                    id="base-val" style="font-weight:600;font-size:15px;"></span></div>
+                            <div style="height:2px;background:var(--border);margin:12px 0;"></div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;"><span
+                                    style="font-size:18px;font-weight:800;">Total</span><span id="total-val"
+                                    style="font-size:28px;font-weight:900;color:var(--primary);"></span></div>
+                        </div>
+                        <div class="anim-slide-right delay-1" style="margin-bottom:20px;">
+                            <div class="overline" style="margin-bottom:12px;">Payment Method</div>
+                            <div class="payment-option" id="pay-upi" onclick="selectPayment('upi')"><span
+                                    style="font-size:32px;">📱</span>
+                                <div style="flex:1;">
+                                    <div style="font-weight:700;">Pay via UPI</div>
+                                    <div style="font-size:13px;color:var(--text-secondary);">GPay, PhonePe, Paytm</div>
+                                </div><span id="check-upi" class="hidden"
+                                    style="color:var(--primary);font-size:24px;">✅</span>
+                            </div>
+                            <div class="payment-option" id="pay-later" onclick="selectPayment('pay_later')"><span
+                                    style="font-size:32px;">⏰</span>
+                                <div style="flex:1;">
+                                    <div style="font-weight:700;">Pay Later</div>
+                                    <div style="font-size:13px;color:var(--text-secondary);">Reserve now, pay at venue
+                                    </div>
+                                </div><span id="check-later" class="hidden"
+                                    style="color:var(--primary);font-size:24px;">✅</span>
+                            </div>
+                        </div>
+                        <button id="confirm-btn" class="btn btn-primary btn-full btn-lg anim-fade-up delay-3">🎯 Confirm
+                            Booking</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <nav class="bottom-nav"><a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span
+                class="nav-label">Home</span></a><a href="explore.html" class="nav-item"><span
+                class="nav-icon">🗺️</span><span class="nav-label">Explore</span></a><a href="my-bookings.html"
+            class="nav-item active"><span class="nav-icon">📅</span><span class="nav-label">Bookings</span></a><a
+            href="membership.html" class="nav-item"><span class="nav-icon">💎</span><span
+                class="nav-label">Membership</span></a><a href="profile.html" class="nav-item"><span
+                class="nav-icon">👤</span><span class="nav-label">Profile</span></a></nav>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/slot-engine.js"></script>
+    <script src="js/mail-service.js"></script>
+    <script>
+        var bookData = JSON.parse(sessionStorage.getItem('bookingData') || 'null'), paymentMethod = null;
+        function selectPayment(method) { paymentMethod = method; document.getElementById('pay-upi').classList.toggle('selected', method === 'upi'); document.getElementById('pay-later').classList.toggle('selected', method === 'pay_later'); document.getElementById('check-upi').classList.toggle('hidden', method !== 'upi'); document.getElementById('check-later').classList.toggle('hidden', method !== 'pay_later'); }
+        async function initBooking() {
+            var user = await authGuard(); var result = await getCurrentUserData(); var userData = result ? result.userData : null;
+            if (!bookData) { window.location.href = 'home.html'; return; }
+            document.getElementById('b-turf').textContent = bookData.turfName; document.getElementById('b-sport').textContent = bookData.sport; document.getElementById('b-date').textContent = bookData.date;
+            var slots = bookData.slotTimes || [], duration = slots.length;
+            document.getElementById('b-time-label').textContent = 'Time (' + duration + ' hrs)';
+            document.getElementById('b-time').textContent = slots.length > 0 ? slots[0].split(' - ')[0] + ' – ' + slots[slots.length - 1].split(' - ')[1] : '';
+            document.getElementById('base-label').textContent = 'Base Rate (₹' + bookData.basePrice + '/hr × ' + duration + ')';
+            document.getElementById('base-val').textContent = '₹' + bookData.basePrice * duration;
+            document.getElementById('total-val').textContent = '₹' + bookData.totalPrice;
+            document.getElementById('confirm-email').value = userData && userData.email ? userData.email : (user.email || '');
+            document.getElementById('loading').classList.add('hidden'); document.getElementById('booking-content').style.display = '';
+            document.getElementById('confirm-btn').textContent = '🎯 Confirm Booking · ₹' + bookData.totalPrice;
+            document.getElementById('confirm-btn').addEventListener('click', async function () {
+                if (!paymentMethod) { showToast('Please select a payment method', 'error'); return; }
+                var email = document.getElementById('confirm-email').value.trim(); var btn = document.getElementById('confirm-btn'); btn.classList.add('btn-loading'); btn.textContent = '';
+                var bookingId = 'BK' + Date.now(); var slotIds = bookData.slotIds;
+                var timeRange = slots.length > 0 ? slots[0].split(' - ')[0] + ' - ' + slots[slots.length - 1].split(' - ')[1] : '';
+                try {
+                    if (paymentMethod === 'upi') {
+                        var lockResult = await lockSlots(slotIds, user.uid);
+                        if (!lockResult.success) { showToast(lockResult.error, 'error'); btn.classList.remove('btn-loading'); btn.textContent = '🎯 Confirm Booking · ₹' + bookData.totalPrice; return; }
+                        await db.collection('bookings').doc(bookingId).set({ bookingId: bookingId, userId: user.uid, userName: userData ? userData.name : 'User', userEmail: email, userPhone: userData ? userData.phone : '', turfId: bookData.turfId, turfName: bookData.turfName, sport: bookData.sport, date: bookData.date, time: timeRange, duration: duration, slotIds: slotIds, basePrice: bookData.basePrice, amount: bookData.totalPrice, totalAmount: bookData.totalPrice, membershipTier: userData ? userData.membership : 'none', paymentMethod: paymentMethod, paymentStatus: 'pending', status: 'pending_payment', createdAt: firebase.firestore.FieldValue.serverTimestamp(), expiresAt: lockResult.expiresAt });
+                        sendBookingReceivedEmail({ userEmail: email, userName: userData ? userData.name : 'User', turfName: bookData.turfName, sport: bookData.sport, date: bookData.date, time: timeRange, totalAmount: bookData.totalPrice, bookingId: bookingId });
+                        sessionStorage.setItem('paymentData', JSON.stringify({ bookingId: bookingId, amount: bookData.totalPrice, turfName: bookData.turfName, slot: timeRange, date: bookData.date, slotIds: slotIds }));
+                        window.location.href = 'payment.html';
+                    } else {
+                        await db.collection('bookings').doc(bookingId).set({ bookingId: bookingId, userId: user.uid, userName: userData ? userData.name : 'User', userEmail: email, userPhone: userData ? userData.phone : '', turfId: bookData.turfId, turfName: bookData.turfName, sport: bookData.sport, date: bookData.date, time: timeRange, duration: duration, slotIds: slotIds, basePrice: bookData.basePrice, amount: bookData.totalPrice, totalAmount: bookData.totalPrice, membershipTier: userData ? userData.membership : 'none', paymentMethod: paymentMethod, paymentStatus: 'pending', status: 'reserved', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                        var bResult = await bookSlot(slotIds, user.uid, { bookingId: bookingId, paymentMethod: paymentMethod });
+                        if (bResult.success) { sendBookingReceivedEmail({ userEmail: email, userName: userData ? userData.name : 'User', turfName: bookData.turfName, sport: bookData.sport, date: bookData.date, time: timeRange, totalAmount: bookData.totalPrice, bookingId: bookingId }); showToast('🎉 Booking Reserved!', 'success'); setTimeout(function () { window.location.href = 'my-bookings.html'; }, 2000); }
+                        else { showToast(bResult.error, 'error'); btn.classList.remove('btn-loading'); btn.textContent = '🎯 Confirm Booking · ₹' + bookData.totalPrice; }
+                    }
+                } catch (e) { showToast(e.message, 'error'); btn.classList.remove('btn-loading'); btn.textContent = '🎯 Confirm Booking · ₹' + bookData.totalPrice; }
+            });
+        }
+        initBooking();
+    </script>
+</body>
+
+</html>

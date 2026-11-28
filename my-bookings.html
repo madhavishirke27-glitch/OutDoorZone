@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a><a
+                    href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore</a><a
+                    href="my-bookings.html" class="sidebar-item active"><span class="si-icon">📅</span> My
+                    Bookings</a><a href="membership.html" class="sidebar-item"><span class="si-icon">💎</span>
+                    Membership</a><a href="profile.html" class="sidebar-item"><span class="si-icon">👤</span>
+                    Profile</a></nav>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">📅 My Bookings</div>
+                    <div class="top-bar-sub">Track all your booking history</div>
+                </div>
+            </div>
+            <div class="page-inner">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;" id="filter-row">
+                    <div class="chip active" data-filter="all">All</div>
+                    <div class="chip" data-filter="active">Active</div>
+                    <div class="chip" data-filter="confirmed">Confirmed</div>
+                    <div class="chip" data-filter="completed">Completed</div>
+                    <div class="chip" data-filter="cancelled">Cancelled</div>
+                </div>
+                <div id="loading-state" style="text-align:center;padding:60px;">
+                    <div class="spinner"></div>
+                    <p style="margin-top:16px;font-size:13px;color:var(--text-secondary);">Loading...</p>
+                </div>
+                <div id="bookings-list" class="grid-auto"></div>
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📅</div>
+                    <div class="empty-title">No Bookings Yet</div>
+                    <div class="empty-subtitle">Your bookings will appear here</div><a href="home.html"
+                        class="btn btn-primary" style="display:inline-block;margin-top:16px;">🏟️ Find Turfs</a>
+                </div>
+            </div>
+        </main>
+    </div>
+    <nav class="bottom-nav"><a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span
+                class="nav-label">Home</span></a><a href="explore.html" class="nav-item"><span
+                class="nav-icon">🗺️</span><span class="nav-label">Explore</span></a><a href="my-bookings.html"
+            class="nav-item active"><span class="nav-icon">📅</span><span class="nav-label">Bookings</span></a><a
+            href="membership.html" class="nav-item"><span class="nav-icon">💎</span><span
+                class="nav-label">Membership</span></a><a href="profile.html" class="nav-item"><span
+                class="nav-icon">👤</span><span class="nav-label">Profile</span></a></nav>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        var allBookings = [], activeFilter = 'all';
+        var statusMap = { confirmed: { label: 'Confirmed', cls: 'status-confirmed' }, reserved: { label: 'Pay Later', cls: 'status-reserved' }, pending_payment: { label: 'Pending', cls: 'status-pending' }, pending_verification: { label: 'Verifying', cls: 'status-verifying' }, cancelled: { label: 'Cancelled', cls: 'status-cancelled' }, rejected: { label: 'Rejected', cls: 'status-cancelled' }, completed: { label: 'Completed', cls: 'status-completed' } };
+        async function initMyBookings() {
+            var user = await authGuard();
+            db.collection('bookings').where('userId', '==', user.uid).orderBy('createdAt', 'desc').onSnapshot(function (snap) {
+                allBookings = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+                document.getElementById('loading-state').style.display = 'none'; renderBookings();
+            });
+        }
+        function getFiltered() { return allBookings.filter(function (b) { if (activeFilter === 'all') return true; if (activeFilter === 'active') return ['reserved', 'pending_payment', 'pending_verification'].indexOf(b.status) !== -1; if (activeFilter === 'confirmed') return b.status === 'confirmed'; if (activeFilter === 'completed') return b.status === 'completed'; if (activeFilter === 'cancelled') return ['cancelled', 'rejected'].indexOf(b.status) !== -1; return true; }); }
+        function renderBookings() {
+            var filtered = getFiltered(), list = document.getElementById('bookings-list'), empty = document.getElementById('empty-state');
+            if (filtered.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden');
+            list.innerHTML = filtered.map(function (b, i) {
+                var sc = statusMap[b.status] || { label: 'Pending', cls: 'status-pending' };
+                return '<div class="glass-card anim-fade-up" style="animation-delay:' + i * 0.05 + 's;opacity:0;"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;"><div><div class="h4">' + b.turfName + '</div><div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;">#' + b.bookingId + '</div></div><span class="badge ' + sc.cls + '">' + sc.label + '</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px;"><div style="font-size:11px;color:var(--text-tertiary);">Sport</div><div style="font-size:13px;font-weight:600;margin-top:3px;">' + b.sport + '</div></div><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px;"><div style="font-size:11px;color:var(--text-tertiary);">Date</div><div style="font-size:13px;font-weight:600;margin-top:3px;">' + b.date + '</div></div><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px;"><div style="font-size:11px;color:var(--text-tertiary);">Time</div><div style="font-size:13px;font-weight:600;margin-top:3px;">' + (b.time || 'N/A') + '</div></div><div style="background:var(--bg);border-radius:var(--radius-sm);padding:10px;"><div style="font-size:11px;color:var(--text-tertiary);">Amount</div><div style="font-size:13px;font-weight:800;color:var(--primary);margin-top:3px;">₹' + (b.totalAmount || b.amount) + '</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-tertiary);"><span>' + (b.paymentMethod === 'upi' ? '📱 UPI' : '⏰ Pay Later') + '</span><span>' + (b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().toLocaleDateString() : 'Just now') + '</span></div></div>';
+            }).join('');
+        }
+        document.getElementById('filter-row').addEventListener('click', function (e) { var chip = e.target.closest('.chip'); if (!chip) return; document.querySelectorAll('#filter-row .chip').forEach(function (c) { c.classList.remove('active'); }); chip.classList.add('active'); activeFilter = chip.dataset.filter; renderBookings(); });
+        initMyBookings();
+    </script>
+</body>
+
+</html>

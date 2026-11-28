@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a><a
+                    href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore</a><a
+                    href="my-bookings.html" class="sidebar-item"><span class="si-icon">📅</span> My Bookings</a><a
+                    href="membership.html" class="sidebar-item"><span class="si-icon">💎</span> Membership</a><a
+                    href="profile.html" class="sidebar-item active"><span class="si-icon">👤</span> Profile</a></nav>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">✏️ Edit Profile</div>
+                    <div class="top-bar-sub">Update your personal information</div>
+                </div><button class="btn btn-outline btn-sm" onclick="history.back()">← Back</button>
+            </div>
+            <div class="page-inner" style="max-width:560px;">
+                <div id="error-banner" class="error-banner hidden"></div>
+                <div class="glass-card-static anim-fade-up">
+                    <div class="input-group"><label class="input-label">Full Name</label><input type="text"
+                            id="edit-name" class="input" placeholder="Your full name"></div>
+                    <div class="input-group"><label class="input-label">Phone Number</label><input type="tel"
+                            id="edit-phone" class="input" placeholder="+91 XXXXX XXXXX"></div>
+                    <div class="input-group"><label class="input-label">Email Address</label><input type="email"
+                            id="edit-email" class="input" disabled style="opacity:0.5;cursor:not-allowed;"></div>
+                    <p style="font-size:12px;color:var(--text-tertiary);margin-top:-10px;margin-bottom:20px;">Email
+                        cannot be changed.</p>
+                    <button id="save-btn" class="btn btn-primary btn-full btn-lg">💾 Save Changes</button>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        async function initEditProfile() {
+            var user = await authGuard(); var result = await getCurrentUserData(); var userData = result ? result.userData : null;
+            document.getElementById('edit-name').value = userData ? userData.name : '';
+            document.getElementById('edit-phone').value = userData ? userData.phone : '';
+            document.getElementById('edit-email').value = userData && userData.email ? userData.email : user.email;
+            document.getElementById('save-btn').addEventListener('click', async function () {
+                var name = document.getElementById('edit-name').value.trim(); var phone = document.getElementById('edit-phone').value.trim();
+                if (!name) { document.getElementById('error-banner').textContent = 'Name is required'; document.getElementById('error-banner').classList.remove('hidden'); return; }
+                var btn = document.getElementById('save-btn'); btn.classList.add('btn-loading'); btn.textContent = '';
+                try { await db.collection('users').doc(user.uid).update({ name: name, phone: phone }); showToast('Profile updated! ✅', 'success'); setTimeout(function () { history.back(); }, 1500); }
+                catch (e) { showToast(e.message, 'error'); btn.classList.remove('btn-loading'); btn.textContent = '💾 Save Changes'; }
+            });
+        }
+        initEditProfile();
+    </script>
+</body>
+
+</html>

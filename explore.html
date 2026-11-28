@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+        }
+
+        #map {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 260px;
+            right: 0;
+            z-index: 0;
+        }
+
+        .leaflet-control-attribution {
+            display: none !important;
+        }
+
+        .custom-marker {
+            background: white;
+            border: 2px solid #10B981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        @media(max-width:1024px) {
+            #map {
+                left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a><a
+                    href="explore.html" class="sidebar-item active"><span class="si-icon">🗺️</span> Explore</a><a
+                    href="my-bookings.html" class="sidebar-item"><span class="si-icon">📅</span> My Bookings</a><a
+                    href="membership.html" class="sidebar-item"><span class="si-icon">💎</span> Membership</a><a
+                    href="profile.html" class="sidebar-item"><span class="si-icon">👤</span> Profile</a></nav>
+        </aside>
+    </div>
+    <div id="map"></div>
+    <div class="map-header-overlay" style="left:calc(50% + 130px);">
+        <div class="glass-card-static anim-fade-down"
+            style="display:flex;align-items:center;gap:12px;padding:14px 20px;"><span
+                style="font-size:22px;color:var(--primary);">🗺️</span>
+            <div style="flex:1;font-size:16px;font-weight:700;">Explore Turfs</div>
+            <div id="turf-count-badge" style="font-size:13px;font-weight:600;color:var(--primary);">Loading...</div>
+        </div>
+    </div>
+    <div id="selected-overlay" class="selected-turf-overlay hidden" style="left:calc(50% + 130px);">
+        <div class="glass-card-static" id="selected-card"
+            style="display:flex;align-items:center;gap:14px;padding:14px;cursor:pointer;">
+            <img id="selected-img" src=""
+                style="width:90px;height:90px;border-radius:var(--radius-md);object-fit:cover;">
+            <div style="flex:1;">
+                <div id="selected-name" class="h4"></div>
+                <div id="selected-loc" style="font-size:13px;color:var(--text-secondary);margin-top:4px;"></div>
+                <div id="selected-sports" style="display:flex;gap:6px;margin-top:8px;"></div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                    <div id="selected-price" style="font-weight:800;font-size:16px;color:var(--primary);"></div>
+                    <div id="selected-rating" style="font-size:13px;color:var(--warning);"></div>
+                </div>
+            </div>
+            <span class="btn btn-primary btn-sm">View →</span>
+        </div>
+        <div style="text-align:center;margin-top:8px;"><button class="btn btn-ghost btn-sm" onclick="hideSelected()">✕
+                Close</button></div>
+    </div>
+    <nav class="bottom-nav"><a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span
+                class="nav-label">Home</span></a><a href="explore.html" class="nav-item active"><span
+                class="nav-icon">🗺️</span><span class="nav-label">Explore</span></a><a href="my-bookings.html"
+            class="nav-item"><span class="nav-icon">📅</span><span class="nav-label">Bookings</span></a><a
+            href="membership.html" class="nav-item"><span class="nav-icon">💎</span><span
+                class="nav-label">Membership</span></a><a href="profile.html" class="nav-item"><span
+                class="nav-icon">👤</span><span class="nav-label">Profile</span></a></nav>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/payment-service.js"></script>
+    <script>
+        var explTurfs = [], selectedTurf = null;
+        var map = L.map('map', { zoomControl: true }).setView([19.076, 72.8777], 12);
+        L.tileLayer('https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key=gDZTgsYOsNumtSf4uXXX', { maxZoom: 19 }).addTo(map);
+        async function loadExploreTurfs() {
+            await authGuard();
+            var snap = await db.collection('turfs').get();
+            explTurfs = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
+            document.getElementById('turf-count-badge').textContent = explTurfs.length + ' venues';
+            var first = explTurfs.find(function (t) { return t.location && t.location.latitude; });
+            if (first) map.setView([first.location.latitude, first.location.longitude], 13);
+            explTurfs.forEach(function (turf) {
+                if (!turf.location || !turf.location.latitude) return;
+                var sportKey = turf.sports && turf.sports[0] ? turf.sports[0].toLowerCase() : '';
+                var icon = L.divIcon({ className: 'custom-marker', html: SPORTS_ICONS[sportKey] || '🏟️', iconSize: [40, 40], iconAnchor: [20, 20] });
+                L.marker([turf.location.latitude, turf.location.longitude], { icon: icon }).addTo(map).on('click', function () { showSelected(turf); });
+            });
+        }
+        function showSelected(turf) {
+            selectedTurf = turf;
+            document.getElementById('selected-img').src = turf.photos && turf.photos[0] ? turf.photos[0] : 'https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=300';
+            document.getElementById('selected-name').textContent = turf.name;
+            document.getElementById('selected-loc').textContent = '📍 ' + (turf.location && turf.location.address ? turf.location.address : 'Location');
+            document.getElementById('selected-sports').innerHTML = (turf.sports || []).slice(0, 3).map(function (s) { return '<span style="background:var(--primary-light);color:var(--primary);font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;">' + s + '</span>'; }).join('');
+            document.getElementById('selected-price').textContent = '₹' + (turf.pricing && turf.pricing.base ? turf.pricing.base : 500) + '/hr';
+            document.getElementById('selected-rating').textContent = turf.rating ? '⭐ ' + turf.rating.toFixed(1) : '';
+            document.getElementById('selected-overlay').classList.remove('hidden');
+        }
+        function hideSelected() { selectedTurf = null; document.getElementById('selected-overlay').classList.add('hidden'); }
+        document.getElementById('selected-card').addEventListener('click', function () { if (selectedTurf) window.location.href = 'turf-detail.html?id=' + selectedTurf.id; });
+        loadExploreTurfs();
+    </script>
+</body>
+
+</html>

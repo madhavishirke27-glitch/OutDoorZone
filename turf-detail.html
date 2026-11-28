@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turf Detail – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a>
+                <a href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore Map</a>
+                <a href="my-bookings.html" class="sidebar-item"><span class="si-icon">📅</span> My Bookings</a>
+                <a href="membership.html" class="sidebar-item"><span class="si-icon">💎</span> Membership</a>
+                <a href="profile.html" class="sidebar-item"><span class="si-icon">👤</span> Profile</a>
+            </nav>
+        </aside>
+        <main class="main-content">
+            <div id="loading" class="loading-overlay">
+                <div class="spinner"></div>
+            </div>
+            <div id="detail-content" style="display:none;">
+                <!-- Gallery -->
+                <div class="photo-gallery" id="gallery">
+                    <div class="gallery-track" id="gallery-track"></div>
+                    <div class="gallery-gradient"></div>
+                    <div class="back-btn" onclick="history.back()">‹</div>
+                    <div class="gallery-dots" id="gallery-dots"></div>
+                    <div class="price-badge"><span class="price-badge-from">from</span><span id="price-badge-val"
+                            class="price-badge-amount">₹500/hr</span></div>
+                </div>
+
+                <div class="page-inner" style="max-width:1200px;">
+                    <!-- Turf Info -->
+                    <div class="anim-fade-up" style="margin-bottom:28px;">
+                        <div id="turf-name" class="h1"></div>
+                        <div id="turf-location"
+                            style="display:flex;align-items:center;gap:6px;margin-top:10px;cursor:pointer;"><span
+                                style="font-size:18px;">📍</span><span id="turf-loc-text"
+                                style="font-size:15px;color:var(--text-secondary);"></span><span
+                                style="font-size:12px;color:var(--primary);font-weight:600;">Open Map ↗</span></div>
+                        <div id="turf-rating-row" class="hidden"
+                            style="display:flex;align-items:center;gap:8px;margin-top:10px;"></div>
+                    </div>
+
+                    <!-- Two-column layout for desktop -->
+                    <div style="display:grid;grid-template-columns:1fr 380px;gap:32px;align-items:start;">
+                        <div>
+                            <!-- Sports -->
+                            <div class="section-header anim-fade-down delay-1">
+                                <div>
+                                    <div class="section-title">🎯 Available Sports</div>
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;" id="sports-list">
+                            </div>
+
+                            <!-- Date Picker -->
+                            <div class="section-header anim-fade-down delay-2">
+                                <div>
+                                    <div class="section-title">📅 Select Date</div>
+                                </div>
+                            </div>
+                            <div class="date-picker" id="date-picker" style="margin-bottom:24px;"></div>
+
+                            <!-- Slot Grid -->
+                            <div class="section-header anim-fade-down delay-3">
+                                <div>
+                                    <div class="section-title">⚡ Live Availability</div>
+                                    <div class="section-subtitle">Tap to select consecutive slots</div>
+                                </div>
+                            </div>
+                            <div class="legend" style="margin-bottom:12px;">
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background:var(--slot-available);"></div><span
+                                        class="legend-text">Available</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background:var(--slot-booked);"></div><span
+                                        class="legend-text">Booked</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background:var(--primary);"></div><span
+                                        class="legend-text">Selected</span>
+                                </div>
+                                <div class="legend-item">
+                                    <div class="legend-dot" style="background:orange;"></div><span
+                                        class="legend-text">Surge</span>
+                                </div>
+                            </div>
+                            <div id="slot-loading" style="text-align:center;padding:40px;color:var(--text-secondary);">
+                                Loading slots...</div>
+                            <div class="slot-grid" id="slot-grid" style="display:none;"></div>
+
+                            <!-- AI Insight -->
+                            <div id="ai-insight" class="ai-insight anim-fade-in hidden" style="margin-top:20px;">
+                                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;"><span
+                                        style="font-size:20px;">🤖</span><span
+                                        style="font-size:15px;font-weight:700;color:var(--accent);">AI Pricing
+                                        Insight</span></div>
+                                <p id="ai-text" style="font-size:13px;color:var(--text);line-height:1.7;"></p>
+                            </div>
+                        </div>
+
+                        <!-- Right column: Reviews -->
+                        <div>
+                            <div class="glass-card-static anim-slide-right delay-3" style="position:sticky;top:80px;">
+                                <div class="section-title" style="margin-bottom:12px;">⭐ Reviews</div>
+                                <div id="review-count"
+                                    style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;"></div>
+                                <div
+                                    style="border-bottom:1px solid var(--divider);padding-bottom:16px;margin-bottom:16px;">
+                                    <div style="font-size:14px;font-weight:600;margin-bottom:10px;">✍️ Write a Review
+                                    </div>
+                                    <div style="display:flex;gap:4px;margin-bottom:10px;" id="star-picker">
+                                        <span class="star" data-val="1"
+                                            style="font-size:22px;cursor:pointer;">⭐</span><span class="star"
+                                            data-val="2" style="font-size:22px;cursor:pointer;">⭐</span><span
+                                            class="star" data-val="3"
+                                            style="font-size:22px;cursor:pointer;">⭐</span><span class="star"
+                                            data-val="4" style="font-size:22px;cursor:pointer;">⭐</span><span
+                                            class="star" data-val="5" style="font-size:22px;cursor:pointer;">⭐</span>
+                                    </div>
+                                    <textarea id="review-text" class="input textarea"
+                                        placeholder="Share your experience..." style="min-height:80px;"></textarea>
+                                    <button id="review-submit" class="btn btn-primary btn-sm btn-full"
+                                        style="margin-top:10px;">Post Review</button>
+                                </div>
+                                <div id="reviews-list" style="max-height:400px;overflow-y:auto;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="booking-bar" class="booking-bar booking-bar-hidden">
+                <div>
+                    <div id="bar-duration" style="font-size:13px;font-weight:600;color:var(--text-secondary);"></div>
+                    <div id="bar-total" style="font-size:20px;font-weight:800;color:var(--primary);"></div>
+                </div><button id="book-now-btn" class="btn btn-primary btn-lg">Book Now 🎯</button>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/payment-service.js"></script>
+    <script src="js/slot-engine.js"></script>
+    <script src="js/ai-pricing.js"></script>
+    <script src="js/review-service.js"></script>
+    <script>
+        var params = new URLSearchParams(location.search), turfId = params.get('id');
+        var turf, userData, user, selectedSlots = [], selectedSport = '', selectedDate = null;
+        var peakData = getDefaultPeakHours(), slotUnsub = null, myRating = 5, currentSlotsList = [];
+        function getNextDates() { var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return Array.from({ length: 7 }, function (_, i) { var d = new Date(); d.setDate(d.getDate() + i); return { dateStr: d.toISOString().split('T')[0], dayName: i === 0 ? 'Today' : i === 1 ? 'Tmrw' : days[d.getDay()], day: d.getDate(), month: months[d.getMonth()] }; }); }
+        var dates = getNextDates();
+        async function initDetail() {
+            user = await authGuard(); var result = await getCurrentUserData(); userData = result ? result.userData : null;
+            if (!turfId) { window.location.href = 'home.html'; return; }
+            var snap = await db.collection('turfs').doc(turfId).get();
+            if (!snap.exists) { window.location.href = 'home.html'; return; }
+            turf = Object.assign({ id: snap.id }, snap.data());
+            renderTurfDetail(); document.getElementById('loading').classList.add('hidden'); document.getElementById('detail-content').style.display = '';
+            loadPeakData(); loadReviewsList();
+        }
+        function renderTurfDetail() {
+            document.title = turf.name + ' – OutDoorZone';
+            var photos = turf.photos && turf.photos.length ? turf.photos : ['https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800'];
+            document.getElementById('gallery-track').innerHTML = photos.map(function (p) { return '<div class="gallery-slide"><img src="' + p + '" alt="' + turf.name + '"></div>'; }).join('');
+            document.getElementById('gallery-dots').innerHTML = photos.map(function (_, i) { return '<div class="dot ' + (i === 0 ? 'active' : '') + '"></div>'; }).join('');
+            document.getElementById('price-badge-val').textContent = '₹' + (turf.pricing && turf.pricing.base ? turf.pricing.base : 500) + '/hr';
+            var idx = 0, track = document.getElementById('gallery-track'), gallery = document.getElementById('gallery'), startX = 0;
+            gallery.addEventListener('mousedown', function (e) { startX = e.clientX; });
+            gallery.addEventListener('mouseup', function (e) { var diff = startX - e.clientX; if (Math.abs(diff) > 40) { idx = diff > 0 ? Math.min(idx + 1, photos.length - 1) : Math.max(idx - 1, 0); track.style.transform = 'translateX(-' + idx * 100 + '%)'; document.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('active', i === idx); }); } });
+            document.getElementById('turf-name').textContent = turf.name;
+            document.getElementById('turf-loc-text').textContent = turf.location && turf.location.address ? turf.location.address : 'Location';
+            document.getElementById('turf-location').addEventListener('click', function () { window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(turf.location && turf.location.address ? turf.location.address : turf.name), '_blank'); });
+            if (turf.rating) { var row = document.getElementById('turf-rating-row'); row.classList.remove('hidden'); row.innerHTML = '<span style="color:var(--warning);font-size:18px;">' + ('⭐'.repeat(Math.round(turf.rating))) + '</span><span style="font-size:15px;font-weight:700;">' + turf.rating.toFixed(1) + '</span><span style="font-size:13px;color:var(--text-tertiary);">(' + (turf.reviewCount || 0) + ' reviews)</span>'; }
+            selectedSport = turf.sports && turf.sports[0] ? turf.sports[0] : '';
+            document.getElementById('sports-list').innerHTML = (turf.sports || []).map(function (s) { return '<div class="sport-chip ' + (s === selectedSport ? 'active' : '') + '" data-sport="' + s + '">' + (SPORTS_ICONS[s.toLowerCase()] || '🏟️') + ' ' + s + '</div>'; }).join('');
+            document.getElementById('sports-list').addEventListener('click', function (e) { var chip = e.target.closest('.sport-chip'); if (!chip) return; document.querySelectorAll('#sports-list .sport-chip').forEach(function (c) { c.classList.remove('active'); }); chip.classList.add('active'); selectedSport = chip.dataset.sport; selectedSlots = []; updateBookingBar(); loadDetailSlots(); });
+            selectedDate = dates[0];
+            document.getElementById('date-picker').innerHTML = dates.map(function (d) { return '<div class="date-card ' + (d.dateStr === selectedDate.dateStr ? 'active' : '') + '" data-date="' + d.dateStr + '"><div class="date-day">' + d.dayName + '</div><div class="date-num">' + d.day + '</div><div class="date-month">' + d.month + '</div></div>'; }).join('');
+            document.getElementById('date-picker').addEventListener('click', function (e) { var card = e.target.closest('.date-card'); if (!card) return; document.querySelectorAll('.date-card').forEach(function (c) { c.classList.remove('active'); }); card.classList.add('active'); selectedDate = dates.find(function (d) { return d.dateStr === card.dataset.date; }); selectedSlots = []; updateBookingBar(); loadDetailSlots(); });
+            loadDetailSlots();
+        }
+        async function loadDetailSlots() {
+            document.getElementById('slot-loading').style.display = 'block'; document.getElementById('slot-grid').style.display = 'none';
+            if (slotUnsub) slotUnsub();
+            await cleanupExpiredSlots(); await createSlotsForDate(turfId, selectedDate.dateStr, [selectedSport]);
+            slotUnsub = listenToSlots(turfId, selectedDate.dateStr, selectedSport, function (slots) { currentSlotsList = slots; document.getElementById('slot-loading').style.display = 'none'; document.getElementById('slot-grid').style.display = 'flex'; renderDetailSlots(slots); });
+        }
+        function renderDetailSlots(slots) {
+            var grid = document.getElementById('slot-grid');
+            grid.innerHTML = slots.map(function (slot) {
+                var isSelected = selectedSlots.find(function (s) { return s.id === slot.id; });
+                var peak = isPeakHour(peakData.peakHours, slot.hour);
+                var surge = getSurgeForHour(peakData.surgeFactors, slot.hour);
+                var price = calculateFinalPrice(turf.pricing && turf.pricing.base ? turf.pricing.base : 500, userData ? userData.membership : 'none', surge);
+                var cls = 'slot-cell';
+                if (isSelected) cls += ' slot-selected'; else if (slot.status === 'available') cls += peak ? ' slot-surge' : ' slot-available'; else if (slot.status === 'booked') cls += ' slot-booked'; else if (slot.status === 'reserved') cls += ' slot-reserved'; else cls += ' slot-blocked';
+                var disabled = !isSelected && slot.status !== 'available';
+                return '<div class="' + cls + '" data-slot-id="' + slot.id + '" ' + (disabled ? 'style="pointer-events:none;"' : '') + '><span class="slot-time">' + slot.time + '</span><span class="slot-price">₹' + price + (peak && !isSelected ? ' 🔥' : '') + '</span></div>';
+            }).join('');
+            grid.querySelectorAll('.slot-cell:not([style*="pointer-events"])').forEach(function (cell) {
+                cell.addEventListener('click', function () {
+                    var id = cell.dataset.slotId; var slot = slots.find(function (s) { return s.id === id; }); if (!slot) return;
+                    if (selectedSlots.find(function (s) { return s.id === id; })) { selectedSlots = selectedSlots.filter(function (s) { return s.id !== id; }); }
+                    else {
+                        var newSel = selectedSlots.concat([slot]).sort(function (a, b) { return a.hour - b.hour; });
+                        if (newSel.length > 1) { for (var i = 0; i < newSel.length - 1; i++) { if (newSel[i + 1].hour - newSel[i].hour !== 1) { showToast('⚠️ Please select consecutive time slots', 'error'); return; } } }
+                        selectedSlots = newSel;
+                    }
+                    renderDetailSlots(slots); updateBookingBar();
+                });
+            });
+        }
+        function calculateTotal() { var total = 0; selectedSlots.forEach(function (slot) { var surge = getSurgeForHour(peakData.surgeFactors, slot.hour); total += calculateFinalPrice(turf.pricing && turf.pricing.base ? turf.pricing.base : 500, userData ? userData.membership : 'none', surge); }); return total; }
+        function updateBookingBar() { var bar = document.getElementById('booking-bar'); if (selectedSlots.length === 0) { bar.classList.add('booking-bar-hidden'); return; } bar.classList.remove('booking-bar-hidden'); document.getElementById('bar-duration').textContent = selectedSlots.length + ' Hour' + (selectedSlots.length > 1 ? 's' : '') + ' selected'; document.getElementById('bar-total').textContent = 'Total: ₹' + calculateTotal(); }
+        document.getElementById('book-now-btn').addEventListener('click', function () { if (selectedSlots.length === 0) return; var data = { turfId: turf.id, turfName: turf.name, sport: selectedSport, date: selectedDate.dateStr, basePrice: turf.pricing && turf.pricing.base ? turf.pricing.base : 500, slotIds: selectedSlots.map(function (s) { return s.id; }), slotTimes: selectedSlots.map(function (s) { return s.time; }), totalPrice: calculateTotal() }; sessionStorage.setItem('bookingData', JSON.stringify(data)); window.location.href = 'booking.html'; });
+        async function loadPeakData() { var data = await analyzePeakHours(turfId); if (data.peakHours.length > 0) { peakData = data; var maxSurge = Math.max.apply(null, Object.values(data.surgeFactors)); var pct = Math.round((maxSurge - 1) * 100); var insight = document.getElementById('ai-insight'); insight.classList.remove('hidden'); document.getElementById('ai-text').textContent = 'Peak demand detected at ' + data.peakHours.map(function (h) { return h + ':00'; }).join(', ') + '. Prices may be ' + pct + '% higher during peak hours.' + ((userData && userData.membership !== 'none') ? ' Your membership discount applies!' : ''); } }
+        async function loadReviewsList() {
+            var reviews = await getReviews(turfId); document.getElementById('review-count').textContent = reviews.length + ' genuine reviews';
+            document.getElementById('reviews-list').innerHTML = reviews.length === 0 ? '<p style="text-align:center;color:var(--text-tertiary);padding:20px;">No reviews yet. Be the first!</p>' : reviews.map(function (rev) {
+                return '<div style="padding:12px 0;border-bottom:1px solid var(--divider);"><div style="display:flex;justify-content:space-between;"><div class="rev-user">' + rev.userName + '</div><div style="font-size:12px;color:var(--text-tertiary);">' + (rev.createdAt && rev.createdAt.toDate ? rev.createdAt.toDate().toLocaleDateString() : 'Just now') + '</div></div><div style="font-size:12px;color:var(--warning);margin:4px 0;">' + ('⭐'.repeat(rev.rating)) + '</div><p class="rev-comment" style="margin:0;">' + rev.comment + '</p></div>';
+            }).join('');
+        }
+        var stars = document.querySelectorAll('#star-picker .star');
+        function setStars(val) { myRating = val; stars.forEach(function (s, i) { s.textContent = i < val ? '⭐' : '☆'; }); }
+        setStars(5); stars.forEach(function (s) { s.addEventListener('click', function () { setStars(parseInt(s.dataset.val)); }); });
+        document.getElementById('review-submit').addEventListener('click', async function () {
+            var comment = document.getElementById('review-text').value.trim(); if (!comment) { showToast('Please write a comment', 'error'); return; }
+            var btn = document.getElementById('review-submit'); btn.classList.add('btn-loading'); btn.textContent = '';
+            var result = await addReview(turfId, { userId: user.uid, userName: userData ? userData.name : 'Anonymous', rating: myRating, comment: comment });
+            btn.classList.remove('btn-loading'); btn.textContent = 'Post Review';
+            if (result.success) { showToast('Review posted! ✅', 'success'); document.getElementById('review-text').value = ''; setStars(5); loadReviewsList(); }
+            else showToast(result.error, 'error');
+        });
+        initDetail();
+    </script>
+</body>
+
+</html>

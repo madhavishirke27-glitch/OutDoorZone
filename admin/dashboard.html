@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard – OutDoorZone</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">🛡️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Admin Panel</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item active"><span class="si-icon">📊</span> Dashboard</a>
+                <a href="users.html" class="sidebar-item"><span class="si-icon">👥</span> Manage Users</a>
+                <a href="turfs.html" class="sidebar-item"><span class="si-icon">🏟️</span> Manage Turfs</a>
+                <a href="bookings.html" class="sidebar-item"><span class="si-icon">📋</span> Manage Bookings</a>
+                <a href="slots.html" class="sidebar-item"><span class="si-icon">⏰</span> Slot Management</a>
+                <div style="height:1px;background:var(--divider);margin:12px 4px;"></div>
+                <a href="../home.html" class="sidebar-item"><span class="si-icon">🏠</span> User View</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost btn-full btn-sm" onclick="if(confirm('Sign out of OutDoorZone Admin?'))doLogout()">🚪 Sign Out</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="admin-header anim-fade-down">
+                <div class="admin-header-row" style="display:flex;justify-content:space-between;align-items:center;">
+                    <div>
+                        <div class="admin-title">OutDoorZone Dashboard</div>
+                        <div id="admin-name" class="admin-subtitle">Loading admin details...</div>
+                    </div>
+                    <div style="display:flex;gap:10px;">
+                        <a href="users.html" class="btn btn-primary btn-sm">👥 View All Users</a>
+                        <a href="turfs.html" class="btn btn-outline btn-sm">+ Add Turf</a>
+                    </div>
+                </div>
+            </div>
+            <div class="page-inner">
+                <!-- Stats Grid -->
+                <div class="grid-auto anim-fade-up" id="stats-grid" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:16px;">
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                    <div class="stat-card skeleton" style="height:120px;"></div>
+                </div>
+
+                <!-- Insights & Quick Actions -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px;">
+                    <div class="glass-card-static anim-fade-up delay-2">
+                        <div class="h4" style="margin-bottom:16px;">🔍 Venue Insights</div>
+                        <div style="display:flex;gap:16px;">
+                            <div style="flex:1;background:var(--primary-light);border:1px solid rgba(16,185,129,0.2);border-radius:var(--radius-md);padding:16px;">
+                                <div style="font-size:12px;color:var(--text-secondary);">Most Popular Sport</div>
+                                <div id="top-sport" style="font-size:22px;font-weight:800;color:var(--primary-dark);margin-top:8px;">—</div>
+                            </div>
+                            <div style="flex:1;background:var(--accent-light);border:1px solid rgba(99,102,241,0.2);border-radius:var(--radius-md);padding:16px;">
+                                <div style="font-size:12px;color:var(--text-secondary);">Peak Earning Hour</div>
+                                <div id="peak-time" style="font-size:22px;font-weight:800;color:var(--accent);margin-top:8px;">—</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glass-card-static anim-fade-up delay-3">
+                        <div class="h4" style="margin-bottom:16px;">⚡ Quick Actions</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                            <a href="users.html" class="btn btn-outline" style="text-align:center;">👥 Manage Users</a>
+                            <a href="turfs.html" class="btn btn-outline" style="text-align:center;">🏟️ Manage Turfs</a>
+                            <a href="bookings.html" class="btn btn-outline" style="text-align:center;">📋 Manage Bookings</a>
+                            <a href="slots.html" class="btn btn-outline" style="text-align:center;">⏰ Slot Mgmt</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registered Users Section -->
+                <div class="glass-card-static anim-fade-up delay-4" style="margin-top:28px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+                        <div>
+                            <div class="h3" style="display:flex;align-items:center;gap:8px;">
+                                <span>👥</span> Registered Users
+                                <span id="user-count-badge" class="badge" style="background:var(--primary-light);color:var(--primary-dark);font-size:12px;">0 Users</span>
+                            </div>
+                            <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">
+                                View and search user registrations saved in the OutDoorZone database
+                            </div>
+                        </div>
+                        <a href="users.html" class="btn btn-outline btn-sm">Full Management →</a>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px;align-items:center;">
+                        <div class="search-bar" style="margin-bottom:0;flex:1;min-width:240px;padding:10px 16px;">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="user-search-input" placeholder="Search by name, email, phone...">
+                            <span class="search-clear hidden" id="user-search-clear">✕</span>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="user-filter-chips">
+                            <div class="chip active" data-filter="all">All Users</div>
+                            <div class="chip" data-filter="new">New (Last 7 Days)</div>
+                            <div class="chip" data-filter="members">Members Only</div>
+                            <div class="chip" data-filter="admins">Admins</div>
+                        </div>
+                    </div>
+
+                    <!-- Users Table -->
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email Address</th>
+                                    <th>Phone</th>
+                                    <th>Membership</th>
+                                    <th>Role</th>
+                                    <th>Registered Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body">
+                                <tr>
+                                    <td colspan="6" style="text-align:center;padding:40px;color:var(--text-secondary);">
+                                        <div class="spinner" style="margin:0 auto 12px;"></div>
+                                        Loading registered users...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/ai-pricing.js"></script>
+    <script>
+        var allUsers = [];
+        var activeUserFilter = 'all';
+
+        async function initDashboard() {
+            var result = await adminGuard();
+            document.getElementById('admin-name').textContent = 'Welcome back, ' + (result.userData ? (result.userData.name || 'Owner') : 'Admin') + ' 👋';
+
+            // Load revenue stats
+            var stats = await getRevenueAnalytics();
+
+            // Load registered users and sync user count
+            loadRegisteredUsers(stats);
+        }
+
+        async function loadRegisteredUsers(stats) {
+            try {
+                // Fetch users collection
+                db.collection('users').onSnapshot(function (snapshot) {
+                    var users = [];
+                    snapshot.forEach(function (doc) {
+                        var data = doc.data();
+                        users.push(Object.assign({ id: doc.id }, data));
+                    });
+
+                    // Sort in memory by createdAt descending
+                    users.sort(function (a, b) {
+                        var dateA = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+                        var dateB = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+                        return dateB - dateA;
+                    });
+
+                    allUsers = users;
+                    renderStatsGrid(stats, users.length);
+                    renderUsersTable();
+                }, function (err) {
+                    console.error('Error loading users snapshot:', err);
+                    // Fallback to one-time get
+                    db.collection('users').get().then(function (snapshot) {
+                        var users = [];
+                        snapshot.forEach(function (doc) {
+                            users.push(Object.assign({ id: doc.id }, doc.data()));
+                        });
+                        users.sort(function (a, b) {
+                            var dateA = a.createdAt && a.createdAt.toDate ? a.createdAt.toDate().getTime() : 0;
+                            var dateB = b.createdAt && b.createdAt.toDate ? b.createdAt.toDate().getTime() : 0;
+                            return dateB - dateA;
+                        });
+                        allUsers = users;
+                        renderStatsGrid(stats, users.length);
+                        renderUsersTable();
+                    });
+                });
+            } catch (err) {
+                console.error('Failed to load registered users:', err);
+            }
+        }
+
+        function renderStatsGrid(stats, totalUsers) {
+            stats = stats || { weeklyRevenue: 0, monthlyRevenue: 0, totalBookings: 0, totalRevenue: 0 };
+            var items = [
+                { icon: '💰', value: '₹' + stats.weeklyRevenue.toLocaleString(), title: 'This Week', color: 'var(--success)' },
+                { icon: '📊', value: '₹' + stats.monthlyRevenue.toLocaleString(), title: 'This Month', color: 'var(--secondary)' },
+                { icon: '🎯', value: stats.totalBookings, title: 'Total Bookings', color: 'var(--accent)' },
+                { icon: '🏦', value: '₹' + stats.totalRevenue.toLocaleString(), title: 'All-Time Revenue', color: 'var(--primary-dark)' },
+                { icon: '👥', value: totalUsers, title: 'Total Registered Users', color: 'var(--navy)' }
+            ];
+
+            document.getElementById('stats-grid').innerHTML = items.map(function (s, i) {
+                return '<div class="stat-card anim-scale-in" style="animation-delay:' + (i * 0.08) + 's;opacity:0;">' +
+                    '<div class="stat-icon">' + s.icon + '</div>' +
+                    '<div class="stat-value" style="color:' + s.color + ';">' + s.value + '</div>' +
+                    '<div class="stat-title">' + s.title + '</div>' +
+                '</div>';
+            }).join('');
+
+            document.getElementById('top-sport').textContent = stats.mostPopularSport || '—';
+            document.getElementById('peak-time').textContent = stats.peakEarningTime || '—';
+        }
+
+        function renderUsersTable() {
+            var tbody = document.getElementById('users-table-body');
+            var query = (document.getElementById('user-search-input').value || '').toLowerCase().trim();
+            var sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+            var filtered = allUsers.filter(function (u) {
+                // Text search
+                var name = (u.name || '').toLowerCase();
+                var email = (u.email || '').toLowerCase();
+                var phone = (u.phone || '').toLowerCase();
+                var matchesSearch = !query || name.indexOf(query) !== -1 || email.indexOf(query) !== -1 || phone.indexOf(query) !== -1;
+                if (!matchesSearch) return false;
+
+                // Category filter
+                var createdAt = u.createdAt && u.createdAt.toDate ? u.createdAt.toDate() : null;
+                var isNew = createdAt ? createdAt >= sevenDaysAgo : false;
+                var isMember = u.membership && u.membership !== 'none';
+                var isAdmin = isAuthorizedAdmin(u.email, u);
+
+                if (activeUserFilter === 'new') return isNew;
+                if (activeUserFilter === 'members') return isMember;
+                if (activeUserFilter === 'admins') return isAdmin;
+                return true;
+            });
+
+            document.getElementById('user-count-badge').textContent = filtered.length + ' / ' + allUsers.length + ' Users';
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-tertiary);">' +
+                    '<div style="font-size:28px;margin-bottom:6px;">🔍</div>' +
+                    'No registered users matching this search or filter' +
+                '</td></tr>';
+                return;
+            }
+
+            // Display up to 10 users in dashboard preview
+            var previewList = filtered.slice(0, 10);
+            tbody.innerHTML = previewList.map(function (u) {
+                var name = u.name || 'Anonymous User';
+                var initial = name.charAt(0).toUpperCase();
+                var email = u.email || 'No email';
+                var phone = u.phone || '—';
+                var tier = u.membership || 'none';
+                var tierLabel = tier.charAt(0).toUpperCase() + tier.slice(1);
+                var isAdmin = isAuthorizedAdmin(u.email, u);
+
+                var dateStr = '—';
+                if (u.createdAt && u.createdAt.toDate) {
+                    var d = u.createdAt.toDate();
+                    dateStr = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+                              d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+                }
+
+                var roleBadge = isAdmin
+                    ? '<span class="badge-role-admin">🛡️ Admin</span>'
+                    : '<span class="badge-role-user">👤 Customer</span>';
+
+                var tierBadge = '<span class="badge-tier-' + tier + '">' + (tier === 'none' ? 'Free Tier' : '✨ ' + tierLabel) + '</span>';
+
+                return '<tr>' +
+                    '<td>' +
+                        '<div class="user-cell">' +
+                            '<div class="user-avatar-sm">' + initial + '</div>' +
+                            '<div>' +
+                                '<div class="user-info-name">' + escapeHtml(name) + '</div>' +
+                                '<div class="user-info-uid">' + (u.uid ? u.uid.substring(0, 10) + '...' : '') + '</div>' +
+                            '</div>' +
+                        '</div>' +
+                    '</td>' +
+                    '<td>' + escapeHtml(email) + '</td>' +
+                    '<td>' + escapeHtml(phone) + '</td>' +
+                    '<td>' + tierBadge + '</td>' +
+                    '<td>' + roleBadge + '</td>' +
+                    '<td style="color:var(--text-secondary);font-size:12.5px;">' + dateStr + '</td>' +
+                '</tr>';
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // Search listener
+        var searchInput = document.getElementById('user-search-input');
+        var searchClear = document.getElementById('user-search-clear');
+        searchInput.addEventListener('input', function () {
+            searchClear.classList.toggle('hidden', !this.value);
+            renderUsersTable();
+        });
+        searchClear.addEventListener('click', function () {
+            searchInput.value = '';
+            searchClear.classList.add('hidden');
+            renderUsersTable();
+        });
+
+        // Filter chips listener
+        document.getElementById('user-filter-chips').addEventListener('click', function (e) {
+            var chip = e.target.closest('.chip');
+            if (!chip) return;
+            document.querySelectorAll('#user-filter-chips .chip').forEach(function (c) { c.classList.remove('active'); });
+            chip.classList.add('active');
+            activeUserFilter = chip.dataset.filter;
+            renderUsersTable();
+        });
+
+        initDashboard();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .auth-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(135deg, #0A0F1D 0%, #0F172A 35%, #064E3B 75%, #059669 100%);
+        }
+
+        .auth-bg::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='rgba(255,255,255,0.03)' fill-rule='evenodd'%3E%3Cpath d='M0 20L20 0h20v20L20 40H0z' /%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        .auth-bg-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.12);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        .auth-bg-circle:nth-child(1) {
+            width: 450px;
+            height: 450px;
+            top: -120px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .auth-bg-circle:nth-child(2) {
+            width: 320px;
+            height: 320px;
+            bottom: -60px;
+            right: -60px;
+            animation-delay: 2s;
+        }
+
+        .auth-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .auth-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px 80px;
+            color: white;
+        }
+
+        .auth-right {
+            width: 520px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(24px);
+            border-left: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        @media (max-width: 1024px) {
+            .auth-left {
+                display: none;
+            }
+
+            .auth-right {
+                width: 100%;
+                border-left: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="auth-bg">
+        <div class="auth-bg-circle"></div>
+        <div class="auth-bg-circle"></div>
+    </div>
+    <div class="auth-wrapper">
+        <div class="auth-left anim-fade-in">
+            <span style="font-size:56px;display:block;margin-bottom:16px;">🏟️</span>
+            <div style="font-size:44px;font-weight:900;letter-spacing:-1.5px;">Join OutDoor<span style="color:#10B981;">Zone</span></div>
+            <div style="font-size:18px;opacity:0.85;margin-top:8px;">Create your account and start booking sports turfs today.
+            </div>
+            <div style="margin-top:40px;display:flex;gap:20px;">
+                <div
+                    style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;flex:1;text-align:center;">
+                    <div style="font-size:32px;margin-bottom:8px;">🏟️</div>
+                    <div style="font-size:14px;font-weight:600;">50+ Turfs</div>
+                    <div style="font-size:12px;opacity:0.7;">Across Mumbai</div>
+                </div>
+                <div
+                    style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;flex:1;text-align:center;">
+                    <div style="font-size:32px;margin-bottom:8px;">⚡</div>
+                    <div style="font-size:14px;font-weight:600;">Instant</div>
+                    <div style="font-size:12px;opacity:0.7;">Real-time Slots</div>
+                </div>
+                <div
+                    style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:20px;flex:1;text-align:center;">
+                    <div style="font-size:32px;margin-bottom:8px;">🤖</div>
+                    <div style="font-size:14px;font-weight:600;">AI Pricing</div>
+                    <div style="font-size:12px;opacity:0.7;">Smart Rates</div>
+                </div>
+            </div>
+        </div>
+        <div class="auth-right">
+            <div class="auth-content anim-fade-up">
+                <div class="auth-card">
+                    <div style="text-align:center;margin-bottom:28px;">
+                        <div class="auth-title">Create Account 🎉</div>
+                        <div class="auth-subtitle" style="margin-bottom:0;">Fill in your details to get started on OutDoorZone</div>
+                    </div>
+                    <div id="error-banner" class="error-banner hidden"></div>
+                    <div class="input-group"><label class="input-label">Full Name</label><input type="text"
+                            id="reg-name" class="input" placeholder="John Doe"></div>
+                    <div class="input-group"><label class="input-label">Email Address</label><input type="email"
+                            id="reg-email" class="input" placeholder="your@email.com"></div>
+                    <div class="input-group"><label class="input-label">Phone Number</label><input type="tel"
+                            id="reg-phone" class="input" placeholder="+91 XXXXX XXXXX"></div>
+                    <div class="input-group"><label class="input-label">Password</label><input type="password"
+                            id="reg-password" class="input" placeholder="Min 6 characters"></div>
+                    <button id="reg-btn" class="btn btn-primary btn-full btn-lg">🚀 Create Account</button>
+                    <div class="hdivider" style="margin:24px 0;"><span class="hdivider-text">or</span></div>
+                    <a href="index.html" class="btn btn-outline btn-full btn-lg">Already have an account? Sign In</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        auth.onAuthStateChanged(async function (user) {
+            if (user) {
+                try {
+                    var userDoc = await db.collection('users').doc(user.uid).get();
+                    var userData = userDoc.exists ? userDoc.data() : null;
+                    if (isAuthorizedAdmin(user.email, userData)) {
+                        window.location.href = 'admin/dashboard.html';
+                    } else {
+                        window.location.href = 'home.html';
+                    }
+                } catch (e) {
+                    window.location.href = 'home.html';
+                }
+            }
+        });
+
+        document.getElementById('reg-btn').addEventListener('click', async function () {
+            var name = document.getElementById('reg-name').value.trim(), email = document.getElementById('reg-email').value.trim(), phone = document.getElementById('reg-phone').value.trim(), password = document.getElementById('reg-password').value;
+            var banner = document.getElementById('error-banner'); banner.classList.add('hidden');
+            if (!name || !email || !password) { banner.textContent = 'Please fill all required fields'; banner.classList.remove('hidden'); return; }
+            var btn = document.getElementById('reg-btn'); btn.classList.add('btn-loading'); btn.textContent = '';
+            var result = await doRegister(email, password, { name: name, phone: phone, email: email });
+            if (!result.success) { banner.textContent = result.error; banner.classList.remove('hidden'); btn.classList.remove('btn-loading'); btn.textContent = '🚀 Create Account'; }
+        });
+    </script>
+</body>
+
+</html>

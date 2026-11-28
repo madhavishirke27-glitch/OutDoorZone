@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Bookings – OutDoorZone Admin</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🛡️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Admin Panel</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="sidebar-item"><span class="si-icon">📊</span> Dashboard</a>
+                <a href="users.html" class="sidebar-item"><span class="si-icon">👥</span> Manage Users</a>
+                <a href="turfs.html" class="sidebar-item"><span class="si-icon">🏟️</span> Manage Turfs</a>
+                <a href="bookings.html" class="sidebar-item active"><span class="si-icon">📋</span> Manage Bookings</a>
+                <a href="slots.html" class="sidebar-item"><span class="si-icon">⏰</span> Slot Management</a>
+                <div style="height:1px;background:var(--divider);margin:12px 4px;"></div>
+                <a href="../home.html" class="sidebar-item"><span class="si-icon">🏠</span> User View</a>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost btn-full btn-sm" onclick="if(confirm('Sign out of OutDoorZone Admin?'))doLogout()">🚪 Sign Out</button>
+            </div>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">📋 Manage Bookings</div>
+                    <div class="top-bar-sub">Review and manage all bookings</div>
+                </div>
+            </div>
+            <div class="page-inner">
+                <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;" id="filter-row">
+                    <div class="chip active" data-filter="all">All</div>
+                    <div class="chip" data-filter="pending">Pending</div>
+                    <div class="chip" data-filter="confirmed">Confirmed</div>
+                    <div class="chip" data-filter="completed">Completed</div>
+                    <div class="chip" data-filter="cancelled">Cancelled</div>
+                </div>
+                <div id="loading-state" style="text-align:center;padding:60px;">
+                    <div class="spinner"></div>
+                    <p style="margin-top:16px;font-size:13px;color:var(--text-secondary);">Loading...</p>
+                </div>
+                <div id="bookings-list" class="grid-auto"></div>
+                <div id="empty-state" class="empty-state hidden">
+                    <div class="empty-icon">📋</div>
+                    <div class="empty-title">No bookings found</div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="../js/firebase-config.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/slot-engine.js"></script>
+    <script src="../js/mail-service.js"></script>
+    <script>
+        var adminBookings = [], adminFilter = 'all';
+        var sMap = { confirmed: { l: 'Confirmed', c: 'status-confirmed' }, reserved: { l: 'Pay Later', c: 'status-reserved' }, pending_payment: { l: 'Pending', c: 'status-pending' }, pending_verification: { l: 'Verifying', c: 'status-verifying' }, cancelled: { l: 'Cancelled', c: 'status-cancelled' }, rejected: { l: 'Rejected', c: 'status-cancelled' }, completed: { l: 'Completed', c: 'status-completed' } };
+        async function initAdminBookings() { await adminGuard(); db.collection('bookings').orderBy('createdAt', 'desc').onSnapshot(function (snap) { adminBookings = snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); document.getElementById('loading-state').style.display = 'none'; renderAdminBookings(); }); }
+        function getAdminFiltered() { return adminBookings.filter(function (b) { if (adminFilter === 'all') return true; if (adminFilter === 'pending') return ['reserved', 'pending_payment', 'pending_verification'].indexOf(b.status) !== -1; if (adminFilter === 'confirmed') return b.status === 'confirmed'; if (adminFilter === 'completed') return b.status === 'completed'; if (adminFilter === 'cancelled') return ['cancelled', 'rejected'].indexOf(b.status) !== -1; return true; }); }
+        function renderAdminBookings() {
+            var filtered = getAdminFiltered(), list = document.getElementById('bookings-list'), empty = document.getElementById('empty-state');
+            if (filtered.length === 0) { list.innerHTML = ''; empty.classList.remove('hidden'); return; }
+            empty.classList.add('hidden');
+            list.innerHTML = filtered.map(function (b, i) {
+                var sc = sMap[b.status] || { l: 'Pending', c: 'status-pending' };
+                var canApprove = ['reserved', 'pending_verification'].indexOf(b.status) !== -1;
+                var canComplete = b.status === 'confirmed';
+                var canCancel = ['cancelled', 'rejected', 'completed'].indexOf(b.status) === -1;
+                return '<div class="glass-card anim-fade-up" style="animation-delay:' + i * 0.04 + 's;opacity:0;"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;"><div><div class="h4">#' + b.bookingId + '</div><div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">' + b.userName + ' • ' + b.userPhone + '</div></div><span class="badge ' + sc.c + '">' + sc.l + '</span></div><div style="font-size:13px;color:var(--text);line-height:2.2;">🏟️ ' + b.turfName + '<br>⚽ ' + b.sport + ' • 📅 ' + b.date + '<br>⏰ ' + b.time + ' (' + b.duration + ' hrs)<br>💰 ₹' + (b.totalAmount || b.amount) + ' • ' + (b.paymentMethod === 'upi' ? '📱 UPI' : '⏰ Pay Later') + (b.upiTxnId ? '<br><span style="background:var(--accent-light);color:var(--accent);padding:3px 10px;border-radius:4px;font-size:12px;">Txn: ' + b.upiTxnId + '</span>' : '') + '</div>' + (b.paymentScreenshot ? '<img src="' + b.paymentScreenshot + '" style="width:100%;height:180px;object-fit:cover;border-radius:var(--radius-md);margin-top:10px;">' : '') + '<div style="display:flex;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--divider);">' + (canApprove ? '<button class="btn btn-primary btn-sm" style="flex:1;" onclick="handleApprove(\'' + b.id + '\')">✅ Approve</button>' : '') + (canComplete ? '<button class="btn btn-success btn-sm" style="flex:1;" onclick="handleComplete(\'' + b.id + '\')">🏁 Complete</button>' : '') + (canCancel ? '<button class="btn btn-outline btn-sm" style="flex:1;color:var(--error);border-color:var(--error);" onclick="handleCancel(\'' + b.id + '\')">✕ Cancel</button>' : '') + '</div></div>';
+            }).join('');
+        }
+        async function handleApprove(id) { var b = adminBookings.find(function (x) { return x.id === id; }); if (!b) return; var slots = b.slotIds || [b.slotId]; for (var i = 0; i < slots.length; i++)await approveReservedSlot(slots[i]); await db.collection('bookings').doc(id).update({ status: 'confirmed', paymentStatus: 'verified', verifiedAt: firebase.firestore.FieldValue.serverTimestamp() }); sendBookingConfirmedEmail({ userEmail: b.userEmail, userName: b.userName, turfName: b.turfName, date: b.date, time: b.time, bookingId: b.bookingId }); showToast('✅ Approved!', 'success'); }
+        async function handleComplete(id) { if (!confirm('Mark as completed?')) return; var b = adminBookings.find(function (x) { return x.id === id; }); var slots = b.slotIds || [b.slotId]; for (var i = 0; i < slots.length; i++)await resetSlot(slots[i]); await db.collection('bookings').doc(id).update({ status: 'completed', completedAt: firebase.firestore.FieldValue.serverTimestamp() }); showToast('🏁 Completed!', 'success'); }
+        async function handleCancel(id) { if (!confirm('Cancel this booking?')) return; var b = adminBookings.find(function (x) { return x.id === id; }); var slots = b.slotIds || [b.slotId]; await releaseSlots(slots, b.userId); await db.collection('bookings').doc(id).update({ status: 'cancelled', cancelledAt: firebase.firestore.FieldValue.serverTimestamp() }); showToast('Cancelled', 'default'); }
+        document.getElementById('filter-row').addEventListener('click', function (e) { var c = e.target.closest('.chip'); if (!c) return; document.querySelectorAll('#filter-row .chip').forEach(function (x) { x.classList.remove('active'); }); c.classList.add('active'); adminFilter = c.dataset.filter; renderAdminBookings(); });
+        initAdminBookings();
+    </script>
+</body>
+
+</html>

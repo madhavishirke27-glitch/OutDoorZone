@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membership – OutDoorZone</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="sidebar-logo"><span class="sidebar-logo-icon">🏟️</span>
+                <div>
+                    <div class="sidebar-logo-text">OutDoor<span style="color:var(--primary);">Zone</span></div>
+                    <div class="sidebar-logo-sub">Book Your Game</div>
+                </div>
+            </div>
+            <nav class="sidebar-nav"><a href="home.html" class="sidebar-item"><span class="si-icon">🏠</span> Home</a><a
+                    href="explore.html" class="sidebar-item"><span class="si-icon">🗺️</span> Explore</a><a
+                    href="my-bookings.html" class="sidebar-item"><span class="si-icon">📅</span> My Bookings</a><a
+                    href="membership.html" class="sidebar-item active"><span class="si-icon">💎</span> Membership</a><a
+                    href="profile.html" class="sidebar-item"><span class="si-icon">👤</span> Profile</a></nav>
+        </aside>
+        <main class="main-content">
+            <div class="top-bar anim-fade-down">
+                <div>
+                    <div class="top-bar-title">💎 Membership Plans</div>
+                    <div id="current-tier" class="top-bar-sub">Loading...</div>
+                </div>
+            </div>
+            <div class="page-inner">
+                <div class="grid-3" id="plans-container"></div>
+            </div>
+        </main>
+    </div>
+    <nav class="bottom-nav"><a href="home.html" class="nav-item"><span class="nav-icon">🏠</span><span
+                class="nav-label">Home</span></a><a href="explore.html" class="nav-item"><span
+                class="nav-icon">🗺️</span><span class="nav-label">Explore</span></a><a href="my-bookings.html"
+            class="nav-item"><span class="nav-icon">📅</span><span class="nav-label">Bookings</span></a><a
+            href="membership.html" class="nav-item active"><span class="nav-icon">💎</span><span
+                class="nav-label">Membership</span></a><a href="profile.html" class="nav-item"><span
+                class="nav-icon">👤</span><span class="nav-label">Profile</span></a></nav>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/membership-service.js"></script>
+    <script>
+        async function initMembership() {
+            var user = await authGuard(); var result = await getCurrentUserData(); var userData = result ? result.userData : null;
+            var currentTier = userData ? userData.membership : 'none';
+            var tierLabel = { none: 'Free', silver: '🥈 Silver', gold: '🥇 Gold', platinum: '👑 Platinum' };
+            document.getElementById('current-tier').textContent = 'Current plan: ' + (tierLabel[currentTier] || 'Free');
+            document.getElementById('plans-container').innerHTML = MEMBERSHIP_PLANS.map(function (plan, i) {
+                var isCurrent = currentTier === plan.id;
+                return '<div class="glass-card plan-card anim-fade-up" style="animation-delay:' + i * 0.15 + 's;opacity:0;border:' + (isCurrent ? '2px solid ' + plan.color : '1px solid var(--border)') + ';">' + (plan.popular ? '<div class="popular-tag">⭐ Most Popular</div>' : '') + '<div style="text-align:center;padding:8px 0 20px;"><div style="font-size:48px;margin-bottom:12px;">' + plan.icon + '</div><div style="font-size:24px;font-weight:900;color:' + plan.color + ';">' + plan.name + '</div><div style="font-size:36px;font-weight:800;color:var(--text);margin-top:8px;">₹' + plan.price + '<span style="font-size:14px;font-weight:400;color:var(--text-secondary);">' + plan.period + '</span></div></div><div style="border-top:1px solid var(--divider);padding-top:16px;margin-bottom:20px;">' + plan.benefits.map(function (b) { return '<div class="benefit-row"><span class="benefit-check" style="color:' + plan.color + '">✓</span><span class="benefit-text">' + b + '</span></div>'; }).join('') + '</div><button class="btn btn-full btn-lg" style="background:' + (isCurrent ? 'var(--bg)' : 'linear-gradient(135deg,' + plan.color + ',' + plan.color + 'cc)') + ';color:' + (isCurrent ? plan.color : 'white') + ';border:2px solid ' + plan.color + ';" ' + (isCurrent ? 'disabled' : '') + ' onclick="doUpgrade(\'' + plan.id + '\',\'' + plan.name + '\',' + plan.price + ')">' + (isCurrent ? '✓ Current Plan' : 'Upgrade to ' + plan.name) + '</button></div>';
+            }).join('');
+        }
+        async function doUpgrade(tierId, tierName, price) { if (!confirm('Upgrade to ' + tierName + ' for ₹' + price + '/month?')) return; var user = auth.currentUser; var res = await upgradeMembership(user.uid, tierId); if (res.success) { showToast('🎉 Upgraded to ' + tierName + '!', 'success'); setTimeout(function () { location.reload(); }, 1500); } else showToast(res.error, 'error'); }
+        initMembership();
+    </script>
+</body>
+
+</html>
